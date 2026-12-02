@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3333),
+  WEB_ORIGIN: z
+    .url()
+    .default('http://localhost:3001')
+    .transform((value) => new URL(value).origin),
   DEEPL_API_KEY: z.string().min(10),
   DEEPL_API_URL: z.url().default('https://api-free.deepl.com'),
   MAX_TEXT_LENGTH: z.coerce.number().int().positive().default(1500),
