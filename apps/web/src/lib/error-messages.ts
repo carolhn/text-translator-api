@@ -13,10 +13,14 @@ const MESSAGES: Record<string, string> = {
 
 const FALLBACK = 'Não foi possível traduzir agora. Tente novamente.';
 
-export function describeError(error: unknown): string {
-  if (error instanceof ApiRequestError) return MESSAGES[error.code] ?? FALLBACK;
+export function describeError(error: unknown, fallback = FALLBACK): string {
+  if (error instanceof ApiRequestError) {
+    return MESSAGES[error.code] ?? fallback;
+  }
+
   if (error instanceof NetworkError) {
     return 'Não foi possível falar com o servidor. Verifique sua conexão.';
   }
-  return FALLBACK;
+
+  return fallback;
 }
