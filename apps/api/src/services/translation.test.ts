@@ -17,9 +17,7 @@ describe('translateWithDeepL', () => {
 
   it('returns and caches a successful translation', async () => {
     translateTextMock.mockResolvedValue({
-      translations: [
-        { text: 'Hello', detected_source_language: 'PT' },
-      ],
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
     });
 
     const { translateWithDeepL } = await import('./translation');
@@ -39,9 +37,7 @@ describe('translateWithDeepL', () => {
 
   it('forwards an omitted source language', async () => {
     translateTextMock.mockResolvedValue({
-      translations: [
-        { text: 'Hello', detected_source_language: 'PT' },
-      ],
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
     });
 
     const { translateWithDeepL } = await import('./translation');

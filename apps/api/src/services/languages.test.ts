@@ -25,9 +25,7 @@ describe('getLanguages', () => {
         { language: 'EN', name: 'English' },
         { language: 'PT', name: 'Portuguese' },
       ])
-      .mockResolvedValueOnce([
-        { language: 'DE', name: 'German' },
-      ]);
+      .mockResolvedValueOnce([{ language: 'DE', name: 'German' }]);
 
     const { getLanguages } = await import('./languages');
 
@@ -56,8 +54,7 @@ describe('getLanguages', () => {
   });
 
   it('fetches languages again after the cache expires', async () => {
-    getDeepLLanguagesMock
-      .mockResolvedValue([{ language: 'EN', name: 'English' }]);
+    getDeepLLanguagesMock.mockResolvedValue([{ language: 'EN', name: 'English' }]);
 
     const { getLanguages } = await import('./languages');
 
