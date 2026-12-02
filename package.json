@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev -w @translator/api",
     "dev:web": "npm run dev -w @translator/web"
   },
@@ -33,6 +34,7 @@
   "description": "",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.10.1",
