@@ -24,7 +24,11 @@ type Status =
   | { kind: 'success'; result: TranslateResponse }
   | { kind: 'error'; message: string };
 
-export function Translator() {
+type TranslatorProps = {
+  onTranslationSuccess?: () => void;
+};
+
+export function Translator({ onTranslationSuccess }: TranslatorProps) {
   const { state: languages, retry } = useLanguages();
   const [text, setText] = useState('');
   const [sourceLang, setSourceLang] = useState(AUTO_DETECT);
@@ -47,10 +51,18 @@ export function Translator() {
         targetLang,
         ...(sourceLang !== AUTO_DETECT && { sourceLang }),
       });
+
       setStatus({ kind: 'success', result });
     } catch (error) {
-      setStatus({ kind: 'error', message: describeError(error) });
+      setStatus({
+        kind: 'error',
+        message: describeError(error),
+      });
+
+      return;
     }
+
+    onTranslationSuccess?.();
   }
 
   function detectedLabel(code: string): string {
