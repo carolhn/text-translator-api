@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 
 export type UsageState =
   | { status: 'loading' }
+  | { status: 'offline' }
   | { status: 'error'; message: string }
   | { status: 'ready'; data: UsageResponse };
 
-export function useUsage() {
+export function useUsage(isOnline: boolean) {
   const [state, setState] = useState<UsageState>({
     status: 'loading',
   });
@@ -16,6 +17,8 @@ export function useUsage() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!isOnline) return;
+
     const controller = new AbortController();
 
     getUsage({ signal: controller.signal })
@@ -42,12 +45,19 @@ export function useUsage() {
     return () => {
       controller.abort();
     };
-  }, [attempt]);
+  }, [attempt, isOnline]);
 
   function refresh() {
+    if (!isOnline) return;
+
     setState({ status: 'loading' });
     setAttempt((value) => value + 1);
   }
 
-  return { state, refresh };
+  const currentState: UsageState = isOnline ? state : { status: 'offline' };
+
+  return {
+    state: currentState,
+    refresh,
+  };
 }

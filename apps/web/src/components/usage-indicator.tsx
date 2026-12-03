@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import type { UsageState } from '@/hooks/use-usage';
 import { calculateUsagePercentage, formatCharacters, getUsageLevel } from '@/lib/usage';
+import { WifiOff } from 'lucide-react';
 
 type UsageIndicatorProps = {
   state: UsageState;
@@ -28,7 +29,17 @@ export function UsageIndicator({ state, onRetry }: UsageIndicatorProps) {
             <p className="text-xs text-muted-foreground">Consultando uso da cota…</p>
           </div>
         )}
+        {state.status === 'offline' && (
+          <Alert>
+            <WifiOff className="size-4" />
 
+            <AlertTitle>Cota indisponível offline</AlertTitle>
+
+            <AlertDescription>
+              Conecte-se à internet para consultar o consumo atualizado da sua cota.
+            </AlertDescription>
+          </Alert>
+        )}
         {state.status === 'error' && (
           <Alert variant="destructive">
             <AlertTitle>Não foi possível consultar a cota</AlertTitle>
