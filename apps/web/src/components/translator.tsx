@@ -28,11 +28,12 @@ type Status =
   | { kind: 'error'; message: string };
 
 type TranslatorProps = {
+  isOnline: boolean;
   onTranslationSuccess?: () => void;
 };
 
-export function Translator({ onTranslationSuccess }: TranslatorProps) {
-  const { state: languages, retry } = useLanguages();
+export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) {
+  const { state: languages, retry } = useLanguages(isOnline);
   const history = useTranslationHistory();
 
   const [text, setText] = useState('');
@@ -44,7 +45,7 @@ export function Translator({ onTranslationSuccess }: TranslatorProps) {
   const isLoading = status.kind === 'loading';
 
   const canSubmit =
-    languages.status === 'ready' && !isLoading && text.trim().length > 0 && !tooLong;
+    isOnline && languages.status === 'ready' && !isLoading && text.trim().length > 0 && !tooLong;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,6 +141,16 @@ export function Translator({ onTranslationSuccess }: TranslatorProps) {
             </AlertDescription>
           </Alert>
         )}
+        {languages.status === 'offline' && (
+          <Alert className="mb-4">
+            <AlertTitle>Idiomas indisponíveis offline</AlertTitle>
+
+            <AlertDescription>
+              Conecte-se à internet para carregar a lista de idiomas. Você ainda pode consultar seu
+              histórico de traduções.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -217,7 +228,7 @@ export function Translator({ onTranslationSuccess }: TranslatorProps) {
           </div>
 
           <Button type="submit" disabled={!canSubmit}>
-            {isLoading ? 'Traduzindo…' : 'Traduzir'}
+            {isLoading ? 'Traduzindo…' : !isOnline ? 'Sem conexão' : 'Traduzir'}
           </Button>
         </form>
 
