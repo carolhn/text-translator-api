@@ -12,13 +12,14 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.WEB_ORIGIN,
+      origin: env.WEB_ORIGINS,
       methods: ['GET', 'POST'],
       allowedHeaders: ['Content-Type'],
       exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy'],
       maxAge: 600,
     }),
   );
+
   app.use(express.json());
 
   app.get('/test', (_req, res) => {
