@@ -27,11 +27,13 @@ export function createMemoryCache<T>({ ttlMs, maxEntries }: MemoryCacheOptions) 
   }
 
   function set(key: string, value: T): void {
+    if (maxEntries <= 0) return;
+
     entries.delete(key);
 
     if (entries.size >= maxEntries) {
-      const oldest = entries.keys().next().value;
-      if (oldest !== undefined) entries.delete(oldest);
+      const oldest = entries.keys().next().value!;
+      entries.delete(oldest);
     }
 
     entries.set(key, { value, expiresAt: Date.now() + ttlMs });
