@@ -26,4 +26,45 @@ describe('buildLanguageOptions', () => {
 
     expect(option?.label).toBe('Whatever');
   });
+
+  it('returns an empty array when no languages are available', () => {
+    expect(buildLanguageOptions([])).toEqual([]);
+  });
+
+  it('localizes language names into Portuguese', () => {
+    const options = buildLanguageOptions([
+      { code: 'EN', name: 'English' },
+      { code: 'PT', name: 'Portuguese' },
+    ]);
+
+    expect(options).toEqual([
+      { code: 'EN', label: 'Inglês' },
+      { code: 'PT', label: 'Português' },
+    ]);
+  });
+
+  it('sorts languages alphabetically by their localized labels', () => {
+    const options = buildLanguageOptions([
+      { code: 'PT', name: 'Portuguese' },
+      { code: 'EN', name: 'English' },
+      { code: 'DE', name: 'German' },
+    ]);
+
+    expect(options.map((option) => option.label)).toEqual(['Alemão', 'Inglês', 'Português']);
+  });
+
+  it('keeps an existing shorter code when a longer variant appears', () => {
+    const options = buildLanguageOptions([
+      { code: 'DE', name: 'German' },
+      { code: 'DE-DE', name: 'German' },
+    ]);
+
+    expect(options).toEqual([{ code: 'DE', label: 'Alemão' }]);
+  });
+
+  it('falls back to the API name when the localized label matches the code', () => {
+    const options = buildLanguageOptions([{ code: 'qaa', name: 'Custom language' }]);
+
+    expect(options).toEqual([{ code: 'qaa', label: 'Custom language' }]);
+  });
 });
