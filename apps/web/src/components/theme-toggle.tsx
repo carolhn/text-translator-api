@@ -14,7 +14,14 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button variant="outline" size="icon" onClick={handleToggle} aria-label={label} title={label}>
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      onClick={handleToggle}
+      aria-label={label}
+      title={label}
+    >
       {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </Button>
   );
