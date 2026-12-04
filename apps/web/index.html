@@ -1,33 +1,45 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+  <meta charset="UTF-8" />
 
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#171717" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="description" content="Traduza textos entre dezenas de idiomas." />
+  <meta name="color-scheme" content="light dark" />
 
-    <link rel="icon" type="image/png" href="/icons/pwa-192x192.png" />
+  <meta name="theme-color" content="#171717" />
 
-    <link rel="apple-touch-icon" href="/icons/pwa-192x192.png" />
+  <meta name="description" content="Traduza textos entre dezenas de idiomas." />
 
-    <title>Text Translator</title>
+  <link rel="icon" type="image/png" href="/icons/pwa-192x192.png" />
 
-    <script>
-      const media = window.matchMedia('(prefers-color-scheme: dark)');
+  <link rel="apple-touch-icon" href="/icons/pwa-192x192.png" />
 
-      const apply = () => document.documentElement.classList.toggle('dark', media.matches);
+  <title>Text Translator</title>
 
-      apply();
-      media.addEventListener('change', apply);
-    </script>
-  </head>
+  <script>
+    (() => {
+      let theme = 'light';
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+      try {
+        const storedTheme = localStorage.getItem('text-translator-theme');
+
+        if (storedTheme === 'light' || storedTheme === 'dark') {
+          theme = storedTheme;
+        }
+      } catch {
+        // Fall back to the light theme.
+      }
+
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
