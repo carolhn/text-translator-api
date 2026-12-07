@@ -1,17 +1,17 @@
 import { ApiRequestError, NetworkError } from '@/lib/api';
 
 const MESSAGES: Record<string, string> = {
-  VALIDATION_ERROR: 'Confira o texto e os idiomas escolhidos.',
-  INVALID_LANGUAGE: 'Esse idioma não é aceito pelo tradutor. Escolha outro.',
-  RATE_LIMITED: 'Muitas traduções em pouco tempo. Aguarde um instante e tente de novo.',
-  TOO_MANY_REQUESTS: 'O serviço de tradução está sobrecarregado. Tente em instantes.',
-  QUOTA_EXCEEDED: 'A cota mensal de traduções acabou. Volte no próximo mês.',
-  TRANSLATION_UNAVAILABLE: 'O serviço de tradução está indisponível no momento.',
-  PROVIDER_REJECTED_REQUEST: 'O serviço de tradução recusou o pedido. Tente novamente.',
-  INTERNAL_ERROR: 'Algo deu errado do nosso lado. Tente novamente.',
+  VALIDATION_ERROR: 'Check the text and selected languages.',
+  INVALID_LANGUAGE: 'The selected language is not accepted by the translator. Choose another one.',
+  RATE_LIMITED: 'Too many translations in a short time. Wait a moment and try again.',
+  TOO_MANY_REQUESTS: 'The translation service is overloaded. Try again shortly.',
+  QUOTA_EXCEEDED: 'The monthly translation quota has been reached. Try again next month.',
+  TRANSLATION_UNAVAILABLE: 'The translation service is unavailable.',
+  PROVIDER_REJECTED_REQUEST: 'The translation service rejected the request. Try again.',
+  INTERNAL_ERROR: 'Something went wrong on our side. Try again.',
 };
 
-const FALLBACK = 'Não foi possível traduzir agora. Tente novamente.';
+const FALLBACK = 'Could not translate now. Try again.';
 
 export function describeError(error: unknown, fallback = FALLBACK): string {
   if (error instanceof ApiRequestError) {
@@ -19,7 +19,7 @@ export function describeError(error: unknown, fallback = FALLBACK): string {
   }
 
   if (error instanceof NetworkError) {
-    return 'Não foi possível falar com o servidor. Verifique sua conexão.';
+    return 'Could not reach the server. Check your connection.';
   }
 
   return fallback;

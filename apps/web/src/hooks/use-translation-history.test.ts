@@ -86,7 +86,7 @@ describe('useTranslationHistory', () => {
 
     const { result } = await renderLoadedHistory();
 
-    expect(result.current.error).toBe('Não foi possível carregar o histórico.');
+    expect(result.current.error).toBe('Could not load the history.');
   });
 
   it('refreshes the history', async () => {
@@ -129,7 +129,7 @@ describe('useTranslationHistory', () => {
       await result.current.refresh();
     });
 
-    expect(result.current.error).toBe('Não foi possível carregar o histórico.');
+    expect(result.current.error).toBe('Could not load the history.');
 
     expect(result.current.loading).toBe(false);
   });
@@ -157,7 +157,7 @@ describe('useTranslationHistory', () => {
       await result.current.add(input);
     });
 
-    expect(result.current.error).toBe('Não foi possível salvar a tradução.');
+    expect(result.current.error).toBe('Could not save the translation.');
 
     expect(getHistoryMock).toHaveBeenCalledTimes(1);
   });
@@ -189,7 +189,7 @@ describe('useTranslationHistory', () => {
       await result.current.remove(entry.id);
     });
 
-    expect(result.current.error).toBe('Não foi possível excluir a tradução.');
+    expect(result.current.error).toBe('Could not delete the translation.');
 
     expect(result.current.entries).toEqual([entry]);
   });
@@ -221,7 +221,7 @@ describe('useTranslationHistory', () => {
       await result.current.clear();
     });
 
-    expect(result.current.error).toBe('Não foi possível limpar o histórico.');
+    expect(result.current.error).toBe('Could not clear the history.');
 
     expect(result.current.entries).toEqual([entry]);
   });

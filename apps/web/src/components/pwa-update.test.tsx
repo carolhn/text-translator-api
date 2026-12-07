@@ -41,8 +41,10 @@ describe('PwaUpdate', () => {
 
     render(<PwaUpdate />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Aplicação disponível offline');
-    expect(screen.getByText(/consultar seu histórico mesmo sem internet/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Application available offline');
+    expect(
+      screen.getByText(/view your history without an internet connection/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Atualizar' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Fechar' })).toBeInTheDocument();
   });
@@ -72,8 +74,8 @@ describe('PwaUpdate', () => {
 
     render(<PwaUpdate />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Nova versão disponível');
-    expect(screen.getByText(/utilizar a versão mais recente/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('New version available');
+    expect(screen.getByText(/use the latest version/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Atualizar' }));
 

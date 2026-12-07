@@ -12,22 +12,18 @@ describe('OfflineBanner', () => {
 
     expect(banner).toBeInTheDocument();
 
-    expect(within(banner).getByText('Você está offline')).toBeInTheDocument();
+    expect(within(banner).getByText('You are offline')).toBeInTheDocument();
   });
 
   it('informs users that new translations are unavailable', () => {
     render(<OfflineBanner />);
 
-    expect(
-      screen.getByText(/Novas traduções estão temporariamente indisponíveis/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/New translations are temporarily unavailable/)).toBeInTheDocument();
   });
 
   it('informs users that translation history remains available', () => {
     render(<OfflineBanner />);
 
-    expect(
-      screen.getByText(/Você ainda pode consultar e reutilizar seu histórico/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/You can still view and reuse your history/)).toBeInTheDocument();
   });
 });

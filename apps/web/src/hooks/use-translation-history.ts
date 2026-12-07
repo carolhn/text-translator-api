@@ -23,7 +23,7 @@ export function useTranslationHistory() {
     try {
       setEntries(await getHistory());
     } catch {
-      setError('Não foi possível carregar o histórico.');
+      setError('Could not load the history.');
     } finally {
       setLoading(false);
     }
@@ -38,7 +38,7 @@ export function useTranslationHistory() {
       })
       .catch(() => {
         if (active) {
-          setError('Não foi possível carregar o histórico.');
+          setError('Could not load the history.');
         }
       })
       .finally(() => {
@@ -55,7 +55,7 @@ export function useTranslationHistory() {
       await saveTranslation(input);
       await refresh();
     } catch {
-      setError('Não foi possível salvar a tradução.');
+      setError('Could not save the translation.');
     }
   }
 
@@ -64,7 +64,7 @@ export function useTranslationHistory() {
       await deleteTranslation(id);
       await refresh();
     } catch {
-      setError('Não foi possível excluir a tradução.');
+      setError('Could not delete the translation.');
     }
   }
 
@@ -73,7 +73,7 @@ export function useTranslationHistory() {
       await clearHistory();
       await refresh();
     } catch {
-      setError('Não foi possível limpar o histórico.');
+      setError('Could not clear the history.');
     }
   }
 

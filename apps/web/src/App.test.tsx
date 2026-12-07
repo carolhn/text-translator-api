@@ -42,13 +42,13 @@ vi.mock('virtual:pwa-register/react', () => ({
 }));
 
 const sourceLanguages = [
-  { code: 'EN', label: 'Inglês' },
-  { code: 'PT', label: 'Português' },
+  { code: 'EN', label: 'English' },
+  { code: 'PT', label: 'Portuguese' },
 ];
 
 const targetLanguages = [
-  { code: 'DE', label: 'Alemão' },
-  { code: 'PT-BR', label: 'Português (Brasil)' },
+  { code: 'DE', label: 'German' },
+  { code: 'PT-BR', label: 'Portuguese (Brazil)' },
 ];
 
 const useLanguagesMock = vi.mocked(useLanguages);
@@ -121,10 +121,10 @@ describe('App integration', () => {
 
     expect(screen.getByText('Text Translator')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ativar tema escuro' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Histórico' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Indicador de uso da cota' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Texto')).toBeInTheDocument();
-    expect(screen.queryByText('Você está offline')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Translation quota usage' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Text')).toBeInTheDocument();
+    expect(screen.queryByText('You are offline')).not.toBeInTheDocument();
   });
 
   it('shows offline guidance and the offline quota state when disconnected', async () => {
@@ -141,13 +141,12 @@ describe('App integration', () => {
 
     renderApp();
 
-    expect(screen.getByText('Você está offline')).toBeInTheDocument();
-    expect(screen.getByText('Idiomas indisponíveis offline')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sem conexão' })).toBeDisabled();
+    expect(screen.getByText('You are offline')).toBeInTheDocument();
+    expect(screen.getByText('Languages unavailable offline')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Offline' })).toBeDisabled();
 
-    await user.click(screen.getByRole('button', { name: 'Indicador de uso da cota' }));
-
-    expect(await screen.findByText('Cota indisponível offline')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Translation quota usage' }));
+    expect(await screen.findByText('Quota unavailable offline')).toBeInTheDocument();
     expect(useUsageMock).toHaveBeenCalledWith(false);
     expect(refreshUsage).not.toHaveBeenCalled();
   });
@@ -161,8 +160,8 @@ describe('App integration', () => {
 
     renderApp();
 
-    await user.type(screen.getByLabelText('Texto'), 'Hello world');
-    await user.click(screen.getByRole('button', { name: 'Traduzir' }));
+    await user.type(screen.getByLabelText('Text'), 'Hello world');
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
     expect(translateMock).toHaveBeenCalledWith({
@@ -181,14 +180,14 @@ describe('App integration', () => {
   it('connects the quota retry action to the app refresh callback', async () => {
     const user = userEvent.setup();
     useUsageMock.mockReturnValue({
-      state: { status: 'error', message: 'A cota não carregou.' },
+      state: { status: 'error', message: 'The quota did not load.' },
       refresh: refreshUsage,
     });
 
     renderApp();
 
-    await user.click(screen.getByRole('button', { name: 'Indicador de uso da cota' }));
-    await user.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+    await user.click(screen.getByRole('button', { name: 'Translation quota usage' }));
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
 
     expect(refreshUsage).toHaveBeenCalledOnce();
   });
@@ -203,7 +202,7 @@ describe('App integration', () => {
 
     renderApp();
 
-    expect(screen.getByText('Nova versão disponível')).toBeInTheDocument();
+    expect(screen.getByText('New version available')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Atualizar' }));
 
     expect(updateServiceWorker).toHaveBeenCalledWith(true);

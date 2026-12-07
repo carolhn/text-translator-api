@@ -35,10 +35,7 @@ export function useUsage(isOnline: boolean) {
 
         setState({
           status: 'error',
-          message: describeError(
-            error,
-            'Não foi possível consultar o uso da cota. Tente novamente.',
-          ),
+          message: describeError(error, 'Could not check quota usage. Try again.'),
         });
       });
 

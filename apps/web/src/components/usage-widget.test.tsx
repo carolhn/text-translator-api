@@ -31,12 +31,12 @@ describe('UsageWidget', () => {
     renderWidget();
 
     const button = screen.getByRole('button', {
-      name: 'Indicador de uso da cota',
+      name: 'Translation quota usage',
     });
 
     expect(button).toBeInTheDocument();
 
-    expect(button).toHaveAttribute('title', 'Indicador de uso da cota');
+    expect(button).toHaveAttribute('title', 'Translation quota usage');
 
     expect(button).toHaveAttribute('aria-expanded', 'false');
   });
@@ -53,7 +53,7 @@ describe('UsageWidget', () => {
     renderWidget();
 
     const button = screen.getByRole('button', {
-      name: 'Indicador de uso da cota',
+      name: 'Translation quota usage',
     });
 
     await user.click(button);
@@ -62,7 +62,7 @@ describe('UsageWidget', () => {
 
     expect(
       await screen.findByRole('progressbar', {
-        name: 'Consumo da cota de tradução',
+        name: 'Translation quota usage',
       }),
     ).toBeInTheDocument();
 
@@ -75,7 +75,7 @@ describe('UsageWidget', () => {
     renderWidget();
 
     const button = screen.getByRole('button', {
-      name: 'Indicador de uso da cota',
+      name: 'Translation quota usage',
     });
 
     await user.click(button);
@@ -97,7 +97,7 @@ describe('UsageWidget', () => {
     renderWidget();
 
     const button = screen.getByRole('button', {
-      name: 'Indicador de uso da cota',
+      name: 'Translation quota usage',
     });
 
     await user.click(button);
@@ -120,11 +120,11 @@ describe('UsageWidget', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Indicador de uso da cota',
+        name: 'Translation quota usage',
       }),
     );
 
-    expect(await screen.findByText('Cota indisponível offline')).toBeInTheDocument();
+    expect(await screen.findByText('Quota unavailable offline')).toBeInTheDocument();
   });
 
   it('forwards the retry callback to UsageIndicator', async () => {
@@ -137,13 +137,13 @@ describe('UsageWidget', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Indicador de uso da cota',
+        name: 'Translation quota usage',
       }),
     );
 
     await user.click(
       await screen.findByRole('button', {
-        name: 'Tentar novamente',
+        name: 'Try again',
       }),
     );
 
@@ -159,16 +159,16 @@ describe('UsageWidget', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Indicador de uso da cota',
+        name: 'Translation quota usage',
       }),
     );
 
-    expect(await screen.findByText('Consultando uso da cota…')).toBeInTheDocument();
+    expect(await screen.findByText('Checking quota usage…')).toBeInTheDocument();
 
     rerender(<UsageWidget state={readyState} onRetry={onRetry} />);
 
     expect(await screen.findByText('20%')).toBeInTheDocument();
 
-    expect(screen.queryByText('Consultando uso da cota…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Checking quota usage…')).not.toBeInTheDocument();
   });
 });

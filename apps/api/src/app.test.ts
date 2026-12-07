@@ -9,7 +9,7 @@ describe('CORS', () => {
 
   beforeAll(async () => {
     vi.stubEnv('DEEPL_API_KEY', 'test-key-0123456789');
-    vi.stubEnv('WEB_ORIGIN', WEB_ORIGIN);
+    vi.stubEnv('WEB_ORIGINS', WEB_ORIGIN);
     const { createApp } = await import('./app');
     app = createApp();
   });
@@ -32,14 +32,14 @@ describe('CORS', () => {
   });
 
   it('adds the allow-origin header to regular responses', async () => {
-    const res = await request(app).get('/test').set('Origin', WEB_ORIGIN);
+    const res = await request(app).get('/missing').set('Origin', WEB_ORIGIN);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
     expect(res.headers['access-control-allow-origin']).toBe(WEB_ORIGIN);
   });
 
   it('does not allow other origins', async () => {
-    const res = await request(app).get('/test').set('Origin', 'http://evil.example');
+    const res = await request(app).get('/missing').set('Origin', 'http://evil.example');
 
     expect(res.headers['access-control-allow-origin']).not.toBe('http://evil.example');
   });

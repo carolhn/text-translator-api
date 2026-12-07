@@ -36,44 +36,42 @@ describe('TranslationHistory', () => {
   it('should render the history button', () => {
     renderHistory();
 
-    expect(screen.getByRole('button', { name: /histórico/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /history/i })).toBeInTheDocument();
   });
 
   it('should disable the history button when disabled', () => {
     renderHistory({ disabled: true });
 
-    expect(screen.getByRole('button', { name: /histórico/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /history/i })).toBeDisabled();
   });
 
   it('should open the history when clicking the history button', () => {
     renderHistory();
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-
-    expect(screen.getByRole('heading', { name: 'Histórico de traduções' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    expect(screen.getByRole('heading', { name: 'Translation history' })).toBeInTheDocument();
   });
 
   it('should display an empty state when there are no entries', () => {
     renderHistory({ entries: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
-    expect(screen.getByText('Nenhuma tradução salva')).toBeInTheDocument();
-    expect(screen.getByText('Suas próximas traduções aparecerão aqui.')).toBeInTheDocument();
+    expect(screen.getByText('No saved translations')).toBeInTheDocument();
+    expect(screen.getByText('Your next translations will appear here.')).toBeInTheDocument();
   });
 
   it('should display the loading state', () => {
     renderHistory({ loading: true, entries: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-
-    expect(screen.getByText('Carregando histórico...')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    expect(screen.getByText('Loading history...')).toBeInTheDocument();
   });
 
   it('should display the history entry', () => {
     renderHistory();
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
     expect(screen.getByText('Hello world')).toBeInTheDocument();
     expect(screen.getByText('Olá mundo')).toBeInTheDocument();
@@ -83,15 +81,15 @@ describe('TranslationHistory', () => {
     const onRetry = vi.fn().mockResolvedValue(undefined);
 
     renderHistory({
-      error: 'Não foi possível carregar o histórico.',
+      error: 'Could not load the history.',
       onRetry,
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
-    expect(screen.getByText('Não foi possível carregar o histórico.')).toBeInTheDocument();
+    expect(screen.getByText('Could not load the history.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -102,9 +100,9 @@ describe('TranslationHistory', () => {
       error: 'Erro ao carregar.',
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
-    expect(screen.getByRole('button', { name: /tentar novamente/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /try again/i })).toBeDisabled();
   });
 
   it('should reuse an entry and close the history', async () => {
@@ -112,14 +110,14 @@ describe('TranslationHistory', () => {
 
     renderHistory({ onReuse });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /reutilizar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /reuse/i }));
 
     expect(onReuse).toHaveBeenCalledWith(entry);
 
     await waitFor(() => {
       expect(
-        screen.queryByRole('heading', { name: 'Histórico de traduções' }),
+        screen.queryByRole('heading', { name: 'Translation history' }),
       ).not.toBeInTheDocument();
     });
   });
@@ -127,7 +125,7 @@ describe('TranslationHistory', () => {
   it('should disable reuse when the component is disabled', () => {
     const history = renderHistory();
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
     history.rerender(
       <TranslationHistory
@@ -142,7 +140,7 @@ describe('TranslationHistory', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /reutilizar/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /reuse/i })).toBeDisabled();
   });
 
   it('should remove an entry', async () => {
@@ -150,8 +148,8 @@ describe('TranslationHistory', () => {
 
     renderHistory({ onRemove });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /excluir tradução/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /delete translation/i }));
 
     await waitFor(() => {
       expect(onRemove).toHaveBeenCalledWith('history-1');
@@ -161,10 +159,9 @@ describe('TranslationHistory', () => {
   it('should open the clear history confirmation dialog', () => {
     renderHistory();
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /limpar histórico/i }));
-
-    expect(screen.getByRole('heading', { name: 'Limpar histórico?' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /clear history/i }));
+    expect(screen.getByRole('heading', { name: 'Clear history?' })).toBeInTheDocument();
   });
 
   it('should not clear history when canceling the confirmation', () => {
@@ -172,9 +169,9 @@ describe('TranslationHistory', () => {
 
     renderHistory({ onClear });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /limpar histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /cancelar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /clear history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
 
     expect(onClear).not.toHaveBeenCalled();
   });
@@ -184,9 +181,9 @@ describe('TranslationHistory', () => {
 
     renderHistory({ onClear });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /limpar histórico/i }));
-    fireEvent.click(screen.getByRole('button', { name: /confirmar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /clear history/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm/i }));
 
     await waitFor(() => {
       expect(onClear).toHaveBeenCalledTimes(1);
@@ -196,8 +193,8 @@ describe('TranslationHistory', () => {
   it('should not display the clear history button when there are no entries', () => {
     renderHistory({ entries: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /history/i }));
 
-    expect(screen.queryByRole('button', { name: /limpar histórico/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /clear history/i })).not.toBeInTheDocument();
   });
 });

@@ -6,11 +6,10 @@ export function OfflineBanner() {
     <Alert role="status" className="border-amber-500/50 bg-amber-500/10">
       <WifiOff className="size-4 text-amber-600 dark:text-amber-400" />
 
-      <AlertTitle>Você está offline</AlertTitle>
+      <AlertTitle>You are offline</AlertTitle>
 
       <AlertDescription>
-        Novas traduções estão temporariamente indisponíveis. Você ainda pode consultar e reutilizar
-        seu histórico.
+        New translations are temporarily unavailable. You can still view and reuse your history.
       </AlertDescription>
     </Alert>
   );

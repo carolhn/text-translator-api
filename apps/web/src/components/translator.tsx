@@ -124,30 +124,30 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
           />
         </div>
 
-        <CardDescription>Traduza textos curtos entre dezenas de idiomas.</CardDescription>
+        <CardDescription>Translate short text between dozens of languages.</CardDescription>
       </CardHeader>
 
       <CardContent>
         {languages.status === 'error' && (
           <Alert variant="destructive" className="mb-4">
-            <AlertTitle>Não foi possível carregar os idiomas</AlertTitle>
+            <AlertTitle>Could not load languages</AlertTitle>
 
             <AlertDescription>
               <p>{languages.message}</p>
 
               <Button type="button" variant="outline" size="sm" className="mt-2" onClick={retry}>
-                Tentar novamente
+                Try again
               </Button>
             </AlertDescription>
           </Alert>
         )}
         {languages.status === 'offline' && (
           <Alert className="mb-4">
-            <AlertTitle>Idiomas indisponíveis offline</AlertTitle>
+            <AlertTitle>Languages unavailable offline</AlertTitle>
 
             <AlertDescription>
-              Conecte-se à internet para carregar a lista de idiomas. Você ainda pode consultar seu
-              histórico de traduções.
+              Connect to the internet to load the language list. You can still view your translation
+              history.
             </AlertDescription>
           </Alert>
         )}
@@ -155,7 +155,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="source-lang">De</Label>
+              <Label htmlFor="source-lang">From</Label>
 
               <Select
                 value={sourceLang}
@@ -167,7 +167,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
                 </SelectTrigger>
 
                 <SelectContent>
-                  <SelectItem value={AUTO_DETECT}>Detectar automaticamente</SelectItem>
+                  <SelectItem value={AUTO_DETECT}>Detect automatically</SelectItem>
 
                   {languages.status === 'ready' &&
                     languages.source.map((option) => (
@@ -180,7 +180,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="target-lang">Para</Label>
+              <Label htmlFor="target-lang">To</Label>
 
               <Select
                 value={targetLang}
@@ -204,7 +204,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="text">Texto</Label>
+            <Label htmlFor="text">Text</Label>
 
             <Textarea
               id="text"
@@ -212,7 +212,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
               onChange={(event) => setText(event.target.value)}
               rows={6}
               disabled={isLoading}
-              placeholder="Digite ou cole o texto aqui"
+              placeholder="Type or paste text here"
               aria-describedby="text-counter"
               aria-invalid={tooLong}
             />
@@ -228,14 +228,14 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
           </div>
 
           <Button type="submit" disabled={!canSubmit}>
-            {isLoading ? 'Traduzindo…' : !isOnline ? 'Sem conexão' : 'Traduzir'}
+            {isLoading ? 'Translating…' : !isOnline ? 'Offline' : 'Translate'}
           </Button>
         </form>
 
         <div aria-live="polite" className="mt-6">
           {status.kind === 'error' && (
             <Alert variant="destructive">
-              <AlertTitle>Não foi possível traduzir</AlertTitle>
+              <AlertTitle>Could not translate</AlertTitle>
               <AlertDescription>{status.message}</AlertDescription>
             </Alert>
           )}
@@ -243,7 +243,7 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
           {status.kind === 'success' && (
             <div className="space-y-2 rounded-md border p-4">
               <p className="text-xs text-muted-foreground">
-                Idioma detectado: {detectedLabel(status.result.detectedSourceLang)}
+                Detected language: {detectedLabel(status.result.detectedSourceLang)}
               </p>
 
               <p className="whitespace-pre-wrap">{status.result.translatedText}</p>

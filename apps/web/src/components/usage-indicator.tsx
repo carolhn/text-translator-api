@@ -15,10 +15,8 @@ export function UsageIndicator({ state, onRetry }: UsageIndicatorProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Indicador de uso da cota</CardTitle>
-        <CardDescription>
-          Acompanhe a quantidade de caracteres disponíveis para tradução.
-        </CardDescription>
+        <CardTitle>Translation quota usage</CardTitle>
+        <CardDescription>Track the number of characters available for translation.</CardDescription>
       </CardHeader>
 
       <CardContent aria-live="polite">
@@ -26,29 +24,29 @@ export function UsageIndicator({ state, onRetry }: UsageIndicatorProps) {
           <div className="animate-pulse space-y-3" role="status">
             <div className="h-4 w-1/3 rounded bg-muted" />
             <div className="h-2 w-full rounded bg-muted" />
-            <p className="text-xs text-muted-foreground">Consultando uso da cota…</p>
+            <p className="text-xs text-muted-foreground">Checking quota usage…</p>
           </div>
         )}
         {state.status === 'offline' && (
           <Alert>
             <WifiOff className="size-4" />
 
-            <AlertTitle>Cota indisponível offline</AlertTitle>
+            <AlertTitle>Quota unavailable offline</AlertTitle>
 
             <AlertDescription>
-              Conecte-se à internet para consultar o consumo atualizado da sua cota.
+              Connect to the internet to check your updated quota usage.
             </AlertDescription>
           </Alert>
         )}
         {state.status === 'error' && (
           <Alert variant="destructive">
-            <AlertTitle>Não foi possível consultar a cota</AlertTitle>
+            <AlertTitle>Could not check the quota</AlertTitle>
 
             <AlertDescription>
               <p>{state.message}</p>
 
               <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
-                Tentar novamente
+                Try again
               </Button>
             </AlertDescription>
           </Alert>
@@ -71,7 +69,7 @@ function UsageDetails({ data }: UsageDetailsProps) {
 
   const level = getUsageLevel(percentage);
 
-  const percentageLabel = percentage.toLocaleString('pt-BR', {
+  const percentageLabel = percentage.toLocaleString('en-US', {
     maximumFractionDigits: 1,
   });
 
@@ -79,33 +77,35 @@ function UsageDetails({ data }: UsageDetailsProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">
-          {formatCharacters(usedCharacters)} de {formatCharacters(limitCharacters)}
+          {formatCharacters(usedCharacters)} of {formatCharacters(limitCharacters)}
         </p>
 
         <span className="text-sm text-muted-foreground">{percentageLabel}%</span>
       </div>
 
-      <Progress value={percentage} aria-label="Consumo da cota de tradução" />
+      <Progress value={percentage} aria-label="Translation quota usage" />
 
       <p className="text-xs text-muted-foreground">
-        {formatCharacters(remainingCharacters)} caracteres restantes
+        {formatCharacters(remainingCharacters)} characters remaining
       </p>
 
       {level === 'warning' && (
         <Alert className="border-amber-500/50">
-          <AlertTitle>Atenção ao consumo</AlertTitle>
-          <AlertDescription>Você está se aproximando do limite da cota.</AlertDescription>
+          <AlertTitle>Watch your usage</AlertTitle>
+          <AlertDescription>You are approaching the quota limit.</AlertDescription>
         </Alert>
       )}
 
       {level === 'critical' && (
         <Alert variant="destructive">
-          <AlertTitle>{percentage >= 100 ? 'Cota esgotada' : 'Cota quase esgotada'}</AlertTitle>
+          <AlertTitle>
+            {percentage >= 100 ? 'Quota exhausted' : 'Quota nearly exhausted'}
+          </AlertTitle>
 
           <AlertDescription>
             {percentage >= 100
-              ? 'O limite de caracteres foi atingido.'
-              : 'Restam poucos caracteres disponíveis para tradução.'}
+              ? 'The character limit has been reached.'
+              : 'Only a few characters remain available for translation.'}
           </AlertDescription>
         </Alert>
       )}

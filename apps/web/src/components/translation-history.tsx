@@ -95,16 +95,14 @@ export function TranslationHistory({
       <SheetTrigger asChild>
         <Button type="button" variant="outline" size="sm" disabled={disabled}>
           <History className="size-4" />
-          Histórico
+          History
         </Button>
       </SheetTrigger>
 
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Histórico de traduções</SheetTitle>
-          <SheetDescription>
-            Consulte e reutilize traduções armazenadas neste navegador.
-          </SheetDescription>
+          <SheetTitle>Translation history</SheetTitle>
+          <SheetDescription>View and reuse translations stored in this browser.</SheetDescription>
         </SheetHeader>
 
         {error && (
@@ -121,7 +119,7 @@ export function TranslationHistory({
                   disabled={busy || loading}
                   onClick={() => void onRetry()}
                 >
-                  Tentar novamente
+                  Try again
                 </Button>
               </AlertDescription>
             </Alert>
@@ -129,15 +127,15 @@ export function TranslationHistory({
         )}
 
         {loading ? (
-          <p className="px-4 text-sm text-muted-foreground">Carregando histórico...</p>
+          <p className="px-4 text-sm text-muted-foreground">Loading history...</p>
         ) : entries.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <History className="size-10 text-muted-foreground" />
 
-            <p className="font-medium">Nenhuma tradução salva</p>
+            <p className="font-medium">No saved translations</p>
 
             <p className="text-sm text-muted-foreground">
-              Suas próximas traduções aparecerão aqui.
+              Your next translations will appear here.
             </p>
           </div>
         ) : (
@@ -172,7 +170,7 @@ export function TranslationHistory({
                       onClick={() => handleReuse(entry)}
                     >
                       <RotateCcw className="size-3" />
-                      Reutilizar
+                      Reuse
                     </Button>
 
                     <Button
@@ -180,8 +178,8 @@ export function TranslationHistory({
                       variant="ghost"
                       size="icon"
                       disabled={busy}
-                      aria-label="Excluir tradução"
-                      title="Excluir tradução"
+                      aria-label="Delete translation"
+                      title="Delete translation"
                       onClick={() => void handleRemove(entry.id)}
                     >
                       <Trash2 className="size-4 text-muted-foreground" />
@@ -204,26 +202,24 @@ export function TranslationHistory({
                   disabled={busy || loading}
                 >
                   <Trash2 className="size-4" />
-                  Limpar histórico
+                  Clear history
                 </Button>
               </AlertDialogTrigger>
 
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Limpar histórico?</AlertDialogTitle>
+                  <AlertDialogTitle>Clear history?</AlertDialogTitle>
 
                   <AlertDialogDescription>
-                    Todas as traduções armazenadas neste navegador serão excluídas. Esta ação não
-                    poderá ser desfeita.
+                    All translations stored in this browser will be deleted. This action cannot be
+                    undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
 
-                  <AlertDialogAction onClick={() => void handleClear()}>
-                    Confirmar
-                  </AlertDialogAction>
+                  <AlertDialogAction onClick={() => void handleClear()}>Confirm</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
