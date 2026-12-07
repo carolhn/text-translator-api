@@ -58,6 +58,8 @@ describe('buildLanguageOptions', () => {
       { code: 'DE', name: 'German' },
       { code: 'DE-DE', name: 'German' },
     ]);
+
+    expect(options).toEqual([{ code: 'DE', label: 'German' }]);
   });
 
   it('falls back to the API name when the localized label matches the code', () => {
