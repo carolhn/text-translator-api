@@ -8,6 +8,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      'virtual:pwa-register/react': path.resolve(
+        import.meta.dirname,
+        './src/test/pwa-register.ts',
+      ),
     },
   },
 
@@ -34,6 +38,7 @@ export default defineConfig({
         'src/components/ui/**',
         'src/types/**',
         'src/main.tsx',
+        'src/lib/utils.ts',
       ],
     },
   },
