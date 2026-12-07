@@ -15,6 +15,7 @@ export function UsageWidget({ state, onRetry }: UsageWidgetProps) {
       <Popover>
         <PopoverTrigger asChild>
           <Button
+            type="button"
             size="icon"
             className="size-12 rounded-full shadow-lg"
             aria-label="Indicador de uso da cota"
