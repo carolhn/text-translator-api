@@ -18,8 +18,8 @@ export function UsageWidget({ state, onRetry }: UsageWidgetProps) {
             type="button"
             size="icon"
             className="size-12 rounded-full shadow-lg"
-            aria-label="Indicador de uso da cota"
-            title="Indicador de uso da cota"
+            aria-label="Translation quota usage"
+            title="Translation quota usage"
           >
             <ChartNoAxesColumn className="size-5" />
           </Button>

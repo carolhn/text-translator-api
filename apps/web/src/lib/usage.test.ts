@@ -37,8 +37,8 @@ describe('getUsageLevel', () => {
 });
 
 describe('formatCharacters', () => {
-  it('formats numbers using the Brazilian Portuguese locale', () => {
-    expect(formatCharacters(500_000)).toBe('500.000');
+  it('formats numbers using the US English locale', () => {
+    expect(formatCharacters(500_000)).toBe('500,000');
   });
 
   it('formats zero correctly', () => {

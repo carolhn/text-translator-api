@@ -7,7 +7,7 @@ export interface LanguageOption {
 
 export const AUTO_DETECT = 'auto';
 
-const displayNames = new Intl.DisplayNames(['pt-BR'], { type: 'language' });
+const displayNames = new Intl.DisplayNames(['en'], { type: 'language' });
 
 function localizedLabel({ code, name }: Language): string {
   try {
@@ -31,5 +31,5 @@ export function buildLanguageOptions(languages: Language[]): LanguageOption[] {
 
   return [...byName.values()]
     .map((language) => ({ code: language.code, label: localizedLabel(language) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+    .sort((a, b) => a.label.localeCompare(b.label, 'en'));
 }

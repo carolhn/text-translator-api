@@ -22,10 +22,6 @@ export function createApp() {
 
   app.use(express.json());
 
-  app.get('/test', (_req, res) => {
-    res.json({ status: 'ok' });
-  });
-
   app.use('/translate', translateRateLimit, translateRouter);
   app.use('/languages', languagesRouter);
   app.use('/usage', usageRouter);

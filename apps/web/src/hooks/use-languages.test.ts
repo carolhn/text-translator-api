@@ -31,12 +31,12 @@ const languages: LanguagesResponse = {
 const readyState = {
   status: 'ready',
   source: [
-    { code: 'EN', label: 'Inglês' },
-    { code: 'PT', label: 'Português' },
+    { code: 'EN', label: 'English' },
+    { code: 'PT', label: 'Portuguese' },
   ],
   target: [
-    { code: 'DE', label: 'Alemão' },
-    { code: 'EN', label: 'Inglês' },
+    { code: 'EN', label: 'English' },
+    { code: 'DE', label: 'German' },
   ],
 };
 
@@ -73,7 +73,7 @@ describe('useLanguages', () => {
     await waitFor(() => {
       expect(result.current.state).toEqual({
         status: 'error',
-        message: 'Não foi possível falar com o servidor. Verifique sua conexão.',
+        message: 'Could not reach the server. Check your connection.',
       });
     });
   });

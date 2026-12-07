@@ -26,13 +26,13 @@ export function PwaUpdate() {
         {needRefresh ? <RefreshCw className="size-4" /> : <Download className="size-4" />}
 
         <AlertTitle>
-          {needRefresh ? 'Nova versão disponível' : 'Aplicação disponível offline'}
+          {needRefresh ? 'New version available' : 'Application available offline'}
         </AlertTitle>
 
         <AlertDescription>
           {needRefresh
-            ? 'Atualize a aplicação para utilizar a versão mais recente.'
-            : 'Você pode acessar a aplicação e consultar seu histórico mesmo sem internet.'}
+            ? 'Update the application to use the latest version.'
+            : 'You can access the application and view your history without an internet connection.'}
         </AlertDescription>
 
         <div className="col-start-2 mt-2 flex flex-wrap gap-2">

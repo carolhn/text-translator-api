@@ -32,17 +32,17 @@ describe('UsageIndicator', () => {
   it('renders the indicator title and description', () => {
     renderIndicator({ status: 'loading' });
 
-    expect(screen.getByText('Indicador de uso da cota')).toBeInTheDocument();
+    expect(screen.getByText('Translation quota usage')).toBeInTheDocument();
 
     expect(
-      screen.getByText('Acompanhe a quantidade de caracteres disponíveis para tradução.'),
+      screen.getByText('Track the number of characters available for translation.'),
     ).toBeInTheDocument();
   });
 
   it('renders the loading state', () => {
     renderIndicator({ status: 'loading' });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Consultando uso da cota…');
+    expect(screen.getByRole('status')).toHaveTextContent('Checking quota usage…');
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
@@ -50,10 +50,10 @@ describe('UsageIndicator', () => {
   it('renders the offline state', () => {
     renderIndicator({ status: 'offline' });
 
-    expect(screen.getByText('Cota indisponível offline')).toBeInTheDocument();
+    expect(screen.getByText('Quota unavailable offline')).toBeInTheDocument();
 
     expect(
-      screen.getByText('Conecte-se à internet para consultar o consumo atualizado da sua cota.'),
+      screen.getByText('Connect to the internet to check your updated quota usage.'),
     ).toBeInTheDocument();
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -65,7 +65,7 @@ describe('UsageIndicator', () => {
       message: 'Connection failed',
     });
 
-    expect(screen.getByText('Não foi possível consultar a cota')).toBeInTheDocument();
+    expect(screen.getByText('Could not check the quota')).toBeInTheDocument();
 
     expect(screen.getByText('Connection failed')).toBeInTheDocument();
   });
@@ -80,7 +80,7 @@ describe('UsageIndicator', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Tentar novamente',
+        name: 'Try again',
       }),
     );
 
@@ -90,9 +90,9 @@ describe('UsageIndicator', () => {
   it('renders used, total and remaining characters', () => {
     renderIndicator(createReadyState(100000));
 
-    expect(screen.getByText('100.000 de 500.000')).toBeInTheDocument();
+    expect(screen.getByText('100,000 of 500,000')).toBeInTheDocument();
 
-    expect(screen.getByText('400.000 caracteres restantes')).toBeInTheDocument();
+    expect(screen.getByText('400,000 characters remaining')).toBeInTheDocument();
 
     expect(screen.getByText('20%')).toBeInTheDocument();
   });
@@ -101,7 +101,7 @@ describe('UsageIndicator', () => {
     renderIndicator(createReadyState(250000));
 
     const progress = screen.getByRole('progressbar', {
-      name: 'Consumo da cota de tradução',
+      name: 'Translation quota usage',
     });
 
     expect(progress).toHaveAttribute('aria-valuenow', '50');
@@ -109,58 +109,57 @@ describe('UsageIndicator', () => {
     expect(progress).toHaveAttribute('aria-valuemax', '100');
   });
 
-  it('formats decimal percentages using Brazilian Portuguese', () => {
+  it('formats decimal percentages using US English', () => {
     renderIndicator(createReadyState(125500));
 
-    expect(screen.getByText('25,1%')).toBeInTheDocument();
+    expect(screen.getByText('25.1%')).toBeInTheDocument();
   });
 
   it('does not render warnings below the warning threshold', () => {
     renderIndicator(createReadyState(395000));
 
-    expect(screen.queryByText('Atenção ao consumo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Watch your usage')).not.toBeInTheDocument();
 
-    expect(screen.queryByText('Cota quase esgotada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Quota nearly exhausted')).not.toBeInTheDocument();
 
-    expect(screen.queryByText('Cota esgotada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Quota exhausted')).not.toBeInTheDocument();
   });
 
   it('renders a warning when usage reaches 80 percent', () => {
     renderIndicator(createReadyState(400000));
 
-    expect(screen.getByText('Atenção ao consumo')).toBeInTheDocument();
-
-    expect(screen.getByText('Você está se aproximando do limite da cota.')).toBeInTheDocument();
+    expect(screen.getByText('Watch your usage')).toBeInTheDocument();
+    expect(screen.getByText('You are approaching the quota limit.')).toBeInTheDocument();
   });
 
   it('keeps the warning below the critical threshold', () => {
     renderIndicator(createReadyState(470000));
 
-    expect(screen.getByText('Atenção ao consumo')).toBeInTheDocument();
+    expect(screen.getByText('Watch your usage')).toBeInTheDocument();
 
-    expect(screen.queryByText('Cota quase esgotada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Quota nearly exhausted')).not.toBeInTheDocument();
   });
 
   it('renders a critical warning when usage reaches 95 percent', () => {
     renderIndicator(createReadyState(475000));
 
-    expect(screen.getByText('Cota quase esgotada')).toBeInTheDocument();
+    expect(screen.getByText('Quota nearly exhausted')).toBeInTheDocument();
 
     expect(
-      screen.getByText('Restam poucos caracteres disponíveis para tradução.'),
+      screen.getByText('Only a few characters remain available for translation.'),
     ).toBeInTheDocument();
 
-    expect(screen.queryByText('Atenção ao consumo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Watch your usage')).not.toBeInTheDocument();
   });
 
   it('renders the exhausted quota message at 100 percent', () => {
     renderIndicator(createReadyState(500000));
 
-    expect(screen.getByText('Cota esgotada')).toBeInTheDocument();
+    expect(screen.getByText('Quota exhausted')).toBeInTheDocument();
 
-    expect(screen.getByText('O limite de caracteres foi atingido.')).toBeInTheDocument();
+    expect(screen.getByText('The character limit has been reached.')).toBeInTheDocument();
 
-    expect(screen.getByText('0 caracteres restantes')).toBeInTheDocument();
+    expect(screen.getByText('0 characters remaining')).toBeInTheDocument();
   });
 
   it('limits the progress value to 100 percent', () => {
@@ -170,7 +169,7 @@ describe('UsageIndicator', () => {
 
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
 
-    expect(screen.getByText('Cota esgotada')).toBeInTheDocument();
+    expect(screen.getByText('Quota exhausted')).toBeInTheDocument();
   });
 
   it('renders zero percent when no characters have been used', () => {
@@ -186,11 +185,11 @@ describe('UsageIndicator', () => {
       status: 'loading',
     });
 
-    expect(screen.getByText('Consultando uso da cota…')).toBeInTheDocument();
+    expect(screen.getByText('Checking quota usage…')).toBeInTheDocument();
 
     rerender(<UsageIndicator state={createReadyState(100000)} onRetry={onRetry} />);
 
-    expect(screen.queryByText('Consultando uso da cota…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Checking quota usage…')).not.toBeInTheDocument();
 
     expect(screen.getByText('20%')).toBeInTheDocument();
   });

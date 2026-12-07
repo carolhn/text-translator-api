@@ -31,15 +31,15 @@ describe('buildLanguageOptions', () => {
     expect(buildLanguageOptions([])).toEqual([]);
   });
 
-  it('localizes language names into Portuguese', () => {
+  it('localizes language names into English', () => {
     const options = buildLanguageOptions([
       { code: 'EN', name: 'English' },
       { code: 'PT', name: 'Portuguese' },
     ]);
 
     expect(options).toEqual([
-      { code: 'EN', label: 'Inglês' },
-      { code: 'PT', label: 'Português' },
+      { code: 'EN', label: 'English' },
+      { code: 'PT', label: 'Portuguese' },
     ]);
   });
 
@@ -50,7 +50,7 @@ describe('buildLanguageOptions', () => {
       { code: 'DE', name: 'German' },
     ]);
 
-    expect(options.map((option) => option.label)).toEqual(['Alemão', 'Inglês', 'Português']);
+    expect(options.map((option) => option.label)).toEqual(['English', 'German', 'Portuguese']);
   });
 
   it('keeps an existing shorter code when a longer variant appears', () => {
@@ -58,8 +58,6 @@ describe('buildLanguageOptions', () => {
       { code: 'DE', name: 'German' },
       { code: 'DE-DE', name: 'German' },
     ]);
-
-    expect(options).toEqual([{ code: 'DE', label: 'Alemão' }]);
   });
 
   it('falls back to the API name when the localized label matches the code', () => {

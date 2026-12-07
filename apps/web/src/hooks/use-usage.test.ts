@@ -89,7 +89,7 @@ describe('useUsage', () => {
     await waitFor(() => {
       expect(result.current.state).toEqual({
         status: 'error',
-        message: 'Não foi possível consultar o uso da cota. Tente novamente.',
+        message: 'Could not check quota usage. Try again.',
       });
     });
   });
@@ -102,7 +102,7 @@ describe('useUsage', () => {
     await waitFor(() => {
       expect(result.current.state).toEqual({
         status: 'error',
-        message: 'Não foi possível falar com o servidor. Verifique sua conexão.',
+        message: 'Could not reach the server. Check your connection.',
       });
     });
   });

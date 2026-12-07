@@ -19,5 +19,5 @@ export function getUsageLevel(percentage: number): UsageLevel {
 }
 
 export function formatCharacters(value: number): string {
-  return new Intl.NumberFormat('pt-BR').format(value);
+  return new Intl.NumberFormat('en-US').format(value);
 }
