@@ -215,9 +215,7 @@ describe('Translator', () => {
     await user.type(screen.getByLabelText('Text'), 'Portuguese sentence long enough to detect.');
 
     expect(screen.getByText('Translation not required')).toBeInTheDocument();
-    expect(
-      screen.getByText(/already in the selected target language/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/already in the selected target language/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
     expect(translateMock).not.toHaveBeenCalled();
   });
