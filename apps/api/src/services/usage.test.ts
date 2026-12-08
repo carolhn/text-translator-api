@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { getDeepLUsageMock } = vi.hoisted(() => ({
+const { getDeepLUsageMock, recordMetricMock } = vi.hoisted(() => ({
   getDeepLUsageMock: vi.fn(),
+  recordMetricMock: vi.fn(),
 }));
 
 vi.mock('../providers/deepl', () => ({
   getUsage: getDeepLUsageMock,
+}));
+
+vi.mock('../lib/metrics', () => ({
+  recordMetric: recordMetricMock,
 }));
 
 describe('getUsage', () => {
@@ -40,6 +45,24 @@ describe('getUsage', () => {
       usedCharacters: 600,
       limitCharacters: 500,
       remainingCharacters: 0,
+    });
+  });
+
+  it('records the current provider quota metrics', async () => {
+    getDeepLUsageMock.mockResolvedValue({
+      character_count: 320,
+      character_limit: 500,
+    });
+
+    const { getUsage } = await import('./usage');
+
+    await getUsage();
+
+    expect(recordMetricMock).toHaveBeenCalledExactlyOnceWith({
+      event: 'quota.snapshot',
+      usedCharacters: 320,
+      limitCharacters: 500,
+      remainingCharacters: 180,
     });
   });
 });

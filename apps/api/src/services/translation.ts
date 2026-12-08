@@ -3,6 +3,7 @@ import { env } from '../config/env';
 import { createAppError, isAppError } from '../errors/app-error';
 import { createCharacterBudget } from '../lib/character-budget';
 import { createMemoryCache } from '../lib/memory-cache';
+import { recordMetric } from '../lib/metrics';
 import { translateText, type DeepLTranslationResponse } from '../providers/deepl';
 
 const cache = createMemoryCache<TranslateResponse>({
@@ -21,12 +22,31 @@ export async function translateWithDeepL(
   const key = JSON.stringify([text, targetLang, sourceLang ?? null]);
 
   const cached = cache.get(key);
-  if (cached) return cached;
+
+  if (cached) {
+    recordMetric({
+      event: 'translation.cache_hit',
+    });
+
+    return cached;
+  }
 
   const pending = inFlightTranslations.get(key);
-  if (pending) return pending;
 
-  characterBudget.reserve(text);
+  if (pending) {
+    recordMetric({
+      event: 'translation.coalesced',
+    });
+
+    return pending;
+  }
+
+  const reservation = characterBudget.reserve(text);
+
+  recordMetric({
+    event: 'translation.provider_request',
+    ...reservation,
+  });
 
   const translation = fetchTranslation(text, targetLang, sourceLang);
 

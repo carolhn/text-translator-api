@@ -9,6 +9,14 @@ vi.mock('../providers/deepl', () => ({
   translateText: translateTextMock,
 }));
 
+const { recordMetricMock } = vi.hoisted(() => ({
+  recordMetricMock: vi.fn(),
+}));
+
+vi.mock('../lib/metrics', () => ({
+  recordMetric: recordMetricMock,
+}));
+
 describe('translateWithDeepL', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -221,6 +229,56 @@ describe('translateWithDeepL', () => {
       },
     });
 
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('records provider requests and cache hits', async () => {
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    await translateWithDeepL('Ola', 'EN');
+
+    await translateWithDeepL('Ola', 'EN');
+
+    expect(recordMetricMock).toHaveBeenNthCalledWith(1, {
+      event: 'translation.provider_request',
+      reservedCharacters: 3,
+      dailyReservedCharacters: 3,
+      dailyLimitCharacters: 10_000,
+    });
+
+    expect(recordMetricMock).toHaveBeenNthCalledWith(2, {
+      event: 'translation.cache_hit',
+    });
+
+    expect(recordMetricMock).toHaveBeenCalledTimes(2);
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('records coalesced concurrent translations', async () => {
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    await Promise.all([translateWithDeepL('Ola', 'EN'), translateWithDeepL('Ola', 'EN')]);
+
+    expect(recordMetricMock).toHaveBeenNthCalledWith(1, {
+      event: 'translation.provider_request',
+      reservedCharacters: 3,
+      dailyReservedCharacters: 3,
+      dailyLimitCharacters: 10_000,
+    });
+
+    expect(recordMetricMock).toHaveBeenNthCalledWith(2, {
+      event: 'translation.coalesced',
+    });
+
+    expect(recordMetricMock).toHaveBeenCalledTimes(2);
     expect(translateTextMock).toHaveBeenCalledTimes(1);
   });
 });

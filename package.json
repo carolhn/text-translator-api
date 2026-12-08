@@ -18,7 +18,9 @@
     "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev -w @translator/api",
     "dev:web": "npm run dev -w @translator/web",
-    "test:coverage": "npm run test:coverage --workspaces --if-present"
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build --workspaces --if-present",
+    "validate:fix": "npm run format && npm run validate"
   },
   "repository": {
     "type": "git",

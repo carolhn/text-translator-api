@@ -2,32 +2,44 @@ import type { ApiError } from '@translator/shared';
 import type { NextFunction, Request, Response } from 'express';
 import { createAppError, isAppError } from './app-error';
 
+function sendError(res: Response, status: number, body: ApiError): void {
+  res.locals.errorCode = body.code;
+
+  res.status(status).json(body);
+}
+
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (isAppError(err)) {
-    const body: ApiError = { code: err.code, message: err.message };
-    res.status(err.status).json(body);
+    sendError(res, err.status, {
+      code: err.code,
+      message: err.message,
+    });
+
     return;
   }
 
   if (isPayloadTooLargeError(err)) {
-    const body: ApiError = {
+    sendError(res, 413, {
       code: 'PAYLOAD_TOO_LARGE',
       message: 'Request body exceeds the allowed size',
-    };
+    });
 
-    res.status(413).json(body);
     return;
   }
 
   if (isBodyParseError(err)) {
-    const body: ApiError = { code: 'INVALID_JSON', message: 'Request body is not valid JSON' };
-    res.status(400).json(body);
+    sendError(res, 400, {
+      code: 'INVALID_JSON',
+      message: 'Request body is not valid JSON',
+    });
+
     return;
   }
 
-  console.error(err);
-  const body: ApiError = { code: 'INTERNAL_ERROR', message: 'Unexpected error' };
-  res.status(500).json(body);
+  sendError(res, 500, {
+    code: 'INTERNAL_ERROR',
+    message: 'Unexpected error',
+  });
 }
 
 export function notFoundHandler(req: Request, _res: Response) {
