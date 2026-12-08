@@ -133,23 +133,39 @@ describe('API routes', () => {
     });
   });
 
-  it('returns a generic error for unexpected route failures', async () => {
-    const error = new Error('unexpected');
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    translateWithDeepLMock.mockRejectedValue(error);
+  it('returns and logs a sanitized error for unexpected route failures', async () => {
+    const error = new Error('confidential error information');
 
-    const response = await request(app).post('/translate').send({
-      text: 'Hello',
-      targetLang: 'EN',
-    });
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(response.status).toBe(500);
-    expect(response.body).toEqual({
-      code: 'INTERNAL_ERROR',
-      message: 'Unexpected error',
-    });
-    expect(consoleError).toHaveBeenCalledWith(error);
-    consoleError.mockRestore();
+    try {
+      translateWithDeepLMock.mockRejectedValue(error);
+
+      const response = await request(app).post('/translate').send({
+        text: 'Hello',
+        targetLang: 'EN',
+      });
+
+      expect(response.status).toBe(500);
+
+      expect(response.body).toEqual({
+        code: 'INTERNAL_ERROR',
+        message: 'Unexpected error',
+      });
+
+      const log = JSON.parse(String(consoleLog.mock.calls.at(-1)?.[0]));
+
+      expect(log).toMatchObject({
+        level: 'error',
+        statusCode: 500,
+        errorCode: 'INTERNAL_ERROR',
+        requestId: response.headers['x-request-id'],
+      });
+
+      expect(JSON.stringify(consoleLog.mock.calls)).not.toContain('confidential error information');
+    } finally {
+      consoleLog.mockRestore();
+    }
   });
 
   it('rejects oversized request bodies without calling the translation service', async () => {
