@@ -13,6 +13,7 @@ const optionalEnvNames = [
   'READ_RATE_LIMIT_MAX',
   'MAX_REQUEST_BODY_BYTES',
   'TRUST_PROXY_CIDRS',
+  'API_DOCS_ENABLED',
 ] as const;
 
 afterEach(() => {
@@ -41,6 +42,7 @@ describe('environment configuration', () => {
       READ_RATE_LIMIT_MAX: 60,
       MAX_REQUEST_BODY_BYTES: 16_384,
       TRUST_PROXY_CIDRS: [],
+      API_DOCS_ENABLED: false,
     });
   });
 
@@ -79,5 +81,18 @@ describe('environment configuration', () => {
     const { env } = await import('./env');
 
     expect(env.TRUST_PROXY_CIDRS).toEqual(['127.0.0.1', '10.0.0.0/24', '::1']);
+  });
+
+  it.each([
+    ['true', true],
+    ['false', false],
+  ] as const)('parses API_DOCS_ENABLED=%s correctly', async (value, expected) => {
+    vi.resetModules();
+    vi.stubEnv('DEEPL_API_KEY', 'valid-test-key');
+    vi.stubEnv('API_DOCS_ENABLED', value);
+
+    const { env } = await import('./env');
+
+    expect(env.API_DOCS_ENABLED).toBe(expected);
   });
 });
