@@ -1,4 +1,8 @@
-import { buildLanguageOptions } from '@/lib/languages';
+import {
+  areLanguagesEquivalent,
+  buildLanguageOptions,
+  normalizeLanguageCode,
+} from '@/lib/languages';
 import { describe, expect, it } from 'vitest';
 
 describe('buildLanguageOptions', () => {
@@ -66,5 +70,42 @@ describe('buildLanguageOptions', () => {
     const options = buildLanguageOptions([{ code: 'qaa', name: 'Custom language' }]);
 
     expect(options).toEqual([{ code: 'qaa', label: 'Custom language' }]);
+  });
+});
+
+describe('normalizeLanguageCode', () => {
+  it.each([
+    ['PT', 'PT'],
+    ['PT-BR', 'PT'],
+    ['PT-PT', 'PT'],
+    ['EN-US', 'EN'],
+    ['en-gb', 'EN'],
+    [' pt-br ', 'PT'],
+    ['', ''],
+  ])('normalizes %s to %s', (input, expected) => {
+    expect(normalizeLanguageCode(input)).toBe(expected);
+  });
+});
+
+describe('areLanguagesEquivalent', () => {
+  it.each([
+    ['PT', 'PT-BR'],
+    ['PT-BR', 'PT-PT'],
+    ['EN', 'EN-US'],
+    ['EN-US', 'EN-GB'],
+    ['en', 'EN'],
+  ])('recognizes %s and %s as equivalent', (source, target) => {
+    expect(areLanguagesEquivalent(source, target)).toBe(true);
+  });
+
+  it.each([
+    ['EN', 'PT-BR'],
+    ['PT', 'ES'],
+    ['auto', 'PT-BR'],
+    ['EN', 'auto'],
+    ['auto', 'auto'],
+    ['', ''],
+  ])('recognizes %s and %s as non-equivalent', (source, target) => {
+    expect(areLanguagesEquivalent(source, target)).toBe(false);
   });
 });
