@@ -33,6 +33,10 @@ const envSchema = z.object({
           }),
       ),
     ),
+  API_DOCS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 const result = envSchema.safeParse(process.env);
