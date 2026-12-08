@@ -3,6 +3,7 @@ import express from 'express';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './errors/error-handler';
 import { createReadRateLimit, createTranslateRateLimit } from './middlewares/rate-limit';
+import { requestLogger } from './middlewares/request-logger';
 import { languagesRouter } from './routes/languages';
 import { translateRouter } from './routes/translate';
 import { usageRouter } from './routes/usage';
@@ -12,12 +13,14 @@ export function createApp() {
 
   app.set('trust proxy', env.TRUST_PROXY_CIDRS.length > 0 ? env.TRUST_PROXY_CIDRS : false);
 
+  app.use(requestLogger);
+
   app.use(
     cors({
       origin: env.WEB_ORIGINS,
       methods: ['GET', 'POST'],
       allowedHeaders: ['Content-Type'],
-      exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy'],
+      exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy', 'X-Request-ID'],
       maxAge: 600,
     }),
   );
