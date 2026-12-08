@@ -16,7 +16,7 @@ import { useTranslationHistory } from '@/hooks/use-translation-history';
 import { translate } from '@/lib/api';
 import { MAX_TEXT_LENGTH } from '@/lib/config';
 import { describeError } from '@/lib/error-messages';
-import { AUTO_DETECT } from '@/lib/languages';
+import { AUTO_DETECT, areLanguagesEquivalent } from '@/lib/languages';
 import type { TranslationHistoryEntry } from '@/types/translation-history';
 import type { TranslateResponse } from '@translator/shared';
 import { useState, type FormEvent } from 'react';
@@ -44,8 +44,16 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
   const tooLong = text.length > MAX_TEXT_LENGTH;
   const isLoading = status.kind === 'loading';
 
+  const isRedundantTranslation =
+    sourceLang !== AUTO_DETECT && areLanguagesEquivalent(sourceLang, targetLang);
+
   const canSubmit =
-    isOnline && languages.status === 'ready' && !isLoading && text.trim().length > 0 && !tooLong;
+    isOnline &&
+    languages.status === 'ready' &&
+    !isLoading &&
+    text.trim().length > 0 &&
+    !tooLong &&
+    !isRedundantTranslation;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -226,6 +234,15 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
               {text.length} / {MAX_TEXT_LENGTH}
             </p>
           </div>
+          {isRedundantTranslation && (
+            <Alert role="status">
+              <AlertTitle>Translation not required</AlertTitle>
+              <AlertDescription>
+                The source and target languages are equivalent. Please select a different target
+                language.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Button type="submit" disabled={!canSubmit}>
             {isLoading ? 'Translating…' : !isOnline ? 'Offline' : 'Translate'}

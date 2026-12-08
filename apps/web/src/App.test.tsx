@@ -207,4 +207,61 @@ describe('App integration', () => {
 
     expect(updateServiceWorker).toHaveBeenCalledWith(true);
   });
+
+  it('prevents translation when source and target languages are equivalent', async () => {
+    const user = userEvent.setup();
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Olá, tudo bem?');
+
+    screen.getByRole('combobox', { name: 'From' }).focus();
+
+    await user.keyboard('{Enter}');
+    const portugueseOption = await screen.findByRole('option', {
+      name: /^Portuguese$/,
+    });
+
+    portugueseOption.focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText('Translation not required')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    expect(translateMock).not.toHaveBeenCalled();
+    expect(addHistory).not.toHaveBeenCalled();
+    expect(refreshUsage).not.toHaveBeenCalled();
+  });
+
+  it('allows translation again after selecting a different target language', async () => {
+    const user = userEvent.setup();
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Olá, tudo bem?');
+
+    screen.getByRole('combobox', { name: 'From' }).focus();
+    await user.keyboard('{Enter}');
+    const portugueseOption = await screen.findByRole('option', {
+      name: /^Portuguese$/,
+    });
+
+    portugueseOption.focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    screen.getByRole('combobox', { name: 'To' }).focus();
+    await user.keyboard('{Enter}');
+    const germanOption = await screen.findByRole('option', {
+      name: /^German$/,
+    });
+    germanOption.focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByText('Translation not required')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled();
+  });
 });
