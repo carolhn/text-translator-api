@@ -37,6 +37,14 @@ export default defineConfig({
         'src/main.tsx',
         'src/lib/utils.ts',
       ],
+
+      thresholds: {
+        perFile: true,
+        statements: 90,
+        branches: 90,
+        functions: 90,
+        lines: 90,
+      },
     },
   },
 });
