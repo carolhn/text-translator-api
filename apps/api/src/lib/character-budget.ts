@@ -4,7 +4,7 @@ export function createCharacterBudget(dailyLimit: number) {
   let currentDay = '';
   let usedCharacters = 0;
 
-  function reserve(text: string): void {
+  function reserve(text: string) {
     const today = new Date().toISOString().slice(0, 10);
 
     if (today !== currentDay) {
@@ -23,6 +23,12 @@ export function createCharacterBudget(dailyLimit: number) {
     }
 
     usedCharacters += characters;
+
+    return {
+      reservedCharacters: characters,
+      dailyReservedCharacters: usedCharacters,
+      dailyLimitCharacters: dailyLimit,
+    };
   }
 
   return { reserve };
