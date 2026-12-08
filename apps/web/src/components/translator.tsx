@@ -16,10 +16,11 @@ import { useTranslationHistory } from '@/hooks/use-translation-history';
 import { translate } from '@/lib/api';
 import { MAX_TEXT_LENGTH } from '@/lib/config';
 import { describeError } from '@/lib/error-messages';
-import { AUTO_DETECT } from '@/lib/languages';
+import { detectSourceLanguage } from '@/lib/language-detection';
+import { AUTO_DETECT, areLanguagesEquivalent } from '@/lib/languages';
 import type { TranslationHistoryEntry } from '@/types/translation-history';
 import type { TranslateResponse } from '@translator/shared';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 
 type Status =
   | { kind: 'idle' }
@@ -44,8 +45,26 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
   const tooLong = text.length > MAX_TEXT_LENGTH;
   const isLoading = status.kind === 'loading';
 
+  const detectedSourceLang = useMemo(() => {
+    if (sourceLang !== AUTO_DETECT || tooLong) {
+      return null;
+    }
+
+    return detectSourceLanguage(text);
+  }, [sourceLang, text, tooLong]);
+
+  const effectiveSourceLang = sourceLang === AUTO_DETECT ? detectedSourceLang : sourceLang;
+
+  const isRedundantTranslation =
+    effectiveSourceLang !== null && areLanguagesEquivalent(effectiveSourceLang, targetLang);
+
   const canSubmit =
-    isOnline && languages.status === 'ready' && !isLoading && text.trim().length > 0 && !tooLong;
+    isOnline &&
+    languages.status === 'ready' &&
+    !isLoading &&
+    text.trim().length > 0 &&
+    !tooLong &&
+    !isRedundantTranslation;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -226,6 +245,18 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
               {text.length} / {MAX_TEXT_LENGTH}
             </p>
           </div>
+          {isRedundantTranslation && (
+            <Alert role="status">
+              <AlertTitle>Translation not required</AlertTitle>
+
+              <AlertDescription>
+                {sourceLang === AUTO_DETECT
+                  ? 'The text appears to be already in the selected target language.'
+                  : 'The source and target languages are equivalent.'}
+                {' Please select a different target language.'}
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Button type="submit" disabled={!canSubmit}>
             {isLoading ? 'Translating…' : !isOnline ? 'Offline' : 'Translate'}

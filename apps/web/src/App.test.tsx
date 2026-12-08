@@ -5,6 +5,7 @@ import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useTranslationHistory } from '@/hooks/use-translation-history';
 import { useUsage } from '@/hooks/use-usage';
 import { translate } from '@/lib/api';
+import { detectSourceLanguage } from '@/lib/language-detection';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -41,6 +42,10 @@ vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: vi.fn(),
 }));
 
+vi.mock('@/lib/language-detection', () => ({
+  detectSourceLanguage: vi.fn(),
+}));
+
 const sourceLanguages = [
   { code: 'EN', label: 'English' },
   { code: 'PT', label: 'Portuguese' },
@@ -66,6 +71,7 @@ const refreshUsage = vi.fn();
 const setOfflineReady = vi.fn();
 const setNeedRefresh = vi.fn();
 const updateServiceWorker = vi.fn().mockResolvedValue(undefined);
+const detectSourceLanguageMock = vi.mocked(detectSourceLanguage);
 
 function renderApp() {
   return render(
@@ -79,6 +85,8 @@ describe('App integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     translateMock.mockReset();
+    detectSourceLanguageMock.mockReset();
+    detectSourceLanguageMock.mockReturnValue(null);
 
     useOnlineStatusMock.mockReturnValue(true);
     useLanguagesMock.mockReturnValue({
@@ -206,5 +214,132 @@ describe('App integration', () => {
     await user.click(screen.getByRole('button', { name: 'Atualizar' }));
 
     expect(updateServiceWorker).toHaveBeenCalledWith(true);
+  });
+
+  it('prevents translation when source and target languages are equivalent', async () => {
+    const user = userEvent.setup();
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Olá, tudo bem?');
+
+    screen.getByRole('combobox', { name: 'From' }).focus();
+
+    await user.keyboard('{Enter}');
+    const portugueseOption = await screen.findByRole('option', {
+      name: /^Portuguese$/,
+    });
+
+    portugueseOption.focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByText('Translation not required')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    expect(translateMock).not.toHaveBeenCalled();
+    expect(addHistory).not.toHaveBeenCalled();
+    expect(refreshUsage).not.toHaveBeenCalled();
+  });
+
+  it('allows translation again after selecting a different target language', async () => {
+    const user = userEvent.setup();
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Olá, tudo bem?');
+
+    screen.getByRole('combobox', { name: 'From' }).focus();
+    await user.keyboard('{Enter}');
+    const portugueseOption = await screen.findByRole('option', {
+      name: /^Portuguese$/,
+    });
+
+    portugueseOption.focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    screen.getByRole('combobox', { name: 'To' }).focus();
+    await user.keyboard('{Enter}');
+    const germanOption = await screen.findByRole('option', {
+      name: /^German$/,
+    });
+    germanOption.focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByText('Translation not required')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled();
+  });
+
+  it('prevents redundant translations when automatic detection matches the target language', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue('PT');
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Hoje está um dia muito bonito para passear.');
+
+    expect(screen.getByText('Translation not required')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+    expect(translateMock).not.toHaveBeenCalled();
+    expect(addHistory).not.toHaveBeenCalled();
+    expect(refreshUsage).not.toHaveBeenCalled();
+  });
+
+  it('allows translation when the detected language differs from the target language', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue('EN');
+
+    translateMock.mockResolvedValue({
+      translatedText: 'Olá, como você está?',
+      detectedSourceLang: 'EN',
+    });
+
+    renderApp();
+
+    const text = 'Hello, how are you doing today?';
+
+    await user.type(screen.getByLabelText('Text'), text);
+
+    expect(screen.queryByText('Translation not required')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
+
+    expect(await screen.findByText('Olá, como você está?')).toBeInTheDocument();
+    expect(translateMock).toHaveBeenCalledOnce();
+    expect(translateMock).toHaveBeenCalledWith({
+      text,
+      targetLang: 'PT-BR',
+    });
+    expect(addHistory).toHaveBeenCalledOnce();
+    expect(refreshUsage).toHaveBeenCalledOnce();
+  });
+
+  it('allows translation when automatic language detection is inconclusive', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue(null);
+
+    translateMock.mockResolvedValue({
+      translatedText: 'Olá',
+      detectedSourceLang: 'EN',
+    });
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'Hello');
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
+
+    expect(await screen.findByText('Olá')).toBeInTheDocument();
+    expect(translateMock).toHaveBeenCalledWith({
+      text: 'Hello',
+      targetLang: 'PT-BR',
+    });
   });
 });

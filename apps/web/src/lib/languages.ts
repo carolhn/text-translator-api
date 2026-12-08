@@ -7,6 +7,21 @@ export interface LanguageOption {
 
 export const AUTO_DETECT = 'auto';
 
+export function normalizeLanguageCode(code: string): string {
+  return code.trim().toUpperCase().split('-')[0] ?? '';
+}
+
+export function areLanguagesEquivalent(sourceLang: string, targetLang: string): boolean {
+  const source = normalizeLanguageCode(sourceLang);
+  const target = normalizeLanguageCode(targetLang);
+
+  if (!source || !target || source === 'AUTO' || target === 'AUTO') {
+    return false;
+  }
+
+  return source === target;
+}
+
 const displayNames = new Intl.DisplayNames(['en'], { type: 'language' });
 
 function localizedLabel({ code, name }: Language): string {
