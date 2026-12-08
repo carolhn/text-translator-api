@@ -151,4 +151,20 @@ describe('API routes', () => {
     expect(consoleError).toHaveBeenCalledWith(error);
     consoleError.mockRestore();
   });
+
+  it('rejects oversized request bodies without calling the translation service', async () => {
+    const response = await request(app)
+      .post('/translate')
+      .send({
+        text: 'a'.repeat(20_000),
+        targetLang: 'EN',
+      });
+    expect(response.status).toBe(413);
+
+    expect(response.body).toEqual({
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Request body exceeds the allowed size',
+    });
+    expect(translateWithDeepLMock).not.toHaveBeenCalled();
+  });
 });

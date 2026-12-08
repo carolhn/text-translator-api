@@ -9,6 +9,10 @@ const optionalEnvNames = [
   'RATE_LIMIT_MAX',
   'TRANSLATION_CACHE_TTL_MS',
   'TRANSLATION_CACHE_MAX_ENTRIES',
+  'DAILY_CHARACTER_BUDGET',
+  'READ_RATE_LIMIT_MAX',
+  'MAX_REQUEST_BODY_BYTES',
+  'TRUST_PROXY_CIDRS',
 ] as const;
 
 afterEach(() => {
@@ -33,6 +37,10 @@ describe('environment configuration', () => {
       RATE_LIMIT_MAX: 20,
       TRANSLATION_CACHE_TTL_MS: 3_600_000,
       TRANSLATION_CACHE_MAX_ENTRIES: 500,
+      DAILY_CHARACTER_BUDGET: 10_000,
+      READ_RATE_LIMIT_MAX: 60,
+      MAX_REQUEST_BODY_BYTES: 16_384,
+      TRUST_PROXY_CIDRS: [],
     });
   });
 
@@ -60,5 +68,16 @@ describe('environment configuration', () => {
     expect(consoleError).toHaveBeenCalledWith(
       expect.stringContaining('Invalid environment variables:'),
     );
+  });
+
+  it('accepts explicitly configured proxy addresses and subnets', async () => {
+    vi.resetModules();
+
+    vi.stubEnv('DEEPL_API_KEY', 'valid-test-key');
+    vi.stubEnv('TRUST_PROXY_CIDRS', '127.0.0.1, 10.0.0.0/24, ::1');
+
+    const { env } = await import('./env');
+
+    expect(env.TRUST_PROXY_CIDRS).toEqual(['127.0.0.1', '10.0.0.0/24', '::1']);
   });
 });

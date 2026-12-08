@@ -166,6 +166,58 @@ describe('DeepL provider', () => {
       },
     );
 
+    it.each([
+      {},
+      { translations: [] },
+      { translations: null },
+      { translations: [{ text: 'Hello' }] },
+      {
+        translations: [
+          {
+            text: 123,
+            detected_source_language: 'PT',
+          },
+        ],
+      },
+    ])('rejects invalid translation responses: %j', async (payload) => {
+      mockJsonResponse(payload);
+
+      await expect(translateText('Ola', 'EN')).rejects.toMatchObject({
+        status: 502,
+        code: 'TRANSLATION_UNAVAILABLE',
+        message: 'Invalid response from provider',
+      });
+    });
+
+    it.each([{}, null, [{ language: 'EN' }], [{ language: 123, name: 'English' }]])(
+      'rejects invalid language responses: %j',
+      async (payload) => {
+        mockJsonResponse(payload);
+
+        await expect(getLanguages('source')).rejects.toMatchObject({
+          status: 502,
+          code: 'TRANSLATION_UNAVAILABLE',
+          message: 'Invalid response from provider',
+        });
+      },
+    );
+
+    it.each([
+      {},
+      { character_count: -1, character_limit: 500 },
+      { character_count: '100', character_limit: 500 },
+      { character_count: 100, character_limit: -500 },
+      { character_count: 10.5, character_limit: 500 },
+    ])('rejects invalid usage responses: %j', async (payload) => {
+      mockJsonResponse(payload);
+
+      await expect(getUsage()).rejects.toMatchObject({
+        status: 502,
+        code: 'TRANSLATION_UNAVAILABLE',
+        message: 'Invalid response from provider',
+      });
+    });
+
     it('handles network failures', async () => {
       fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 

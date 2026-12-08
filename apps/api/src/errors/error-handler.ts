@@ -9,6 +9,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  if (isPayloadTooLargeError(err)) {
+    const body: ApiError = {
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Request body exceeds the allowed size',
+    };
+
+    res.status(413).json(body);
+    return;
+  }
+
   if (isBodyParseError(err)) {
     const body: ApiError = { code: 'INVALID_JSON', message: 'Request body is not valid JSON' };
     res.status(400).json(body);
@@ -26,4 +36,8 @@ export function notFoundHandler(req: Request, _res: Response) {
 
 function isBodyParseError(err: unknown) {
   return err instanceof SyntaxError && 'type' in err && err.type === 'entity.parse.failed';
+}
+
+function isPayloadTooLargeError(err: unknown) {
+  return err instanceof Error && 'type' in err && err.type === 'entity.too.large';
 }

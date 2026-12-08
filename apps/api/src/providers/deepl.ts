@@ -1,21 +1,22 @@
+import type { ZodType } from 'zod';
 import { env } from '../config/env';
 import { createAppError } from '../errors/app-error';
+import {
+  deepLLanguagesResponseSchema,
+  deepLTranslationResponseSchema,
+  deepLUsageResponseSchema,
+  type DeepLLanguage,
+  type DeepLTranslationResponse,
+  type DeepLUsageResponse,
+} from '../schemas/deepl';
 
-export interface DeepLTranslationResponse {
-  translations: { detected_source_language: string; text: string }[];
-}
+export type { DeepLLanguage, DeepLTranslationResponse, DeepLUsageResponse } from '../schemas/deepl';
 
-export interface DeepLLanguage {
-  language: string;
-  name: string;
-}
-
-export interface DeepLUsageResponse {
-  character_count: number;
-  character_limit: number;
-}
-
-async function deeplRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function deeplRequest<T>(
+  path: string,
+  schema: ZodType<T>,
+  init: RequestInit = {},
+): Promise<T> {
   let response: Response;
 
   try {
@@ -39,17 +40,22 @@ async function deeplRequest<T>(path: string, init: RequestInit = {}): Promise<T>
           'PROVIDER_REJECTED_REQUEST',
           'Request rejected by translation provider',
         );
+
       case 429:
         throw createAppError(429, 'TOO_MANY_REQUESTS', 'Too many requests, try again shortly');
+
       case 456:
         throw createAppError(503, 'QUOTA_EXCEEDED', 'Monthly translation quota exceeded');
+
       default:
         throw createAppError(502, 'TRANSLATION_UNAVAILABLE', 'Translation provider failed');
     }
   }
 
   try {
-    return (await response.json()) as T;
+    const data: unknown = await response.json();
+
+    return schema.parse(data);
   } catch {
     throw createAppError(502, 'TRANSLATION_UNAVAILABLE', 'Invalid response from provider');
   }
@@ -60,7 +66,7 @@ export function translateText(
   targetLang: string,
   sourceLang?: string,
 ): Promise<DeepLTranslationResponse> {
-  return deeplRequest<DeepLTranslationResponse>('/v2/translate', {
+  return deeplRequest('/v2/translate', deepLTranslationResponseSchema, {
     method: 'POST',
     body: JSON.stringify({
       text: [text],
@@ -71,9 +77,9 @@ export function translateText(
 }
 
 export function getLanguages(type: 'source' | 'target'): Promise<DeepLLanguage[]> {
-  return deeplRequest<DeepLLanguage[]>(`/v2/languages?type=${type}`);
+  return deeplRequest(`/v2/languages?type=${type}`, deepLLanguagesResponseSchema);
 }
 
 export function getUsage(): Promise<DeepLUsageResponse> {
-  return deeplRequest<DeepLUsageResponse>('/v2/usage');
+  return deeplRequest('/v2/usage', deepLUsageResponseSchema);
 }
