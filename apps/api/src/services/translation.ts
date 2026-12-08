@@ -1,6 +1,7 @@
 import type { TranslateResponse } from '@translator/shared';
 import { env } from '../config/env';
 import { createAppError, isAppError } from '../errors/app-error';
+import { createCharacterBudget } from '../lib/character-budget';
 import { createMemoryCache } from '../lib/memory-cache';
 import { translateText, type DeepLTranslationResponse } from '../providers/deepl';
 
@@ -8,6 +9,9 @@ const cache = createMemoryCache<TranslateResponse>({
   ttlMs: env.TRANSLATION_CACHE_TTL_MS,
   maxEntries: env.TRANSLATION_CACHE_MAX_ENTRIES,
 });
+
+const inFlightTranslations = new Map<string, Promise<TranslateResponse>>();
+const characterBudget = createCharacterBudget(env.DAILY_CHARACTER_BUDGET);
 
 export async function translateWithDeepL(
   text: string,
@@ -19,6 +23,31 @@ export async function translateWithDeepL(
   const cached = cache.get(key);
   if (cached) return cached;
 
+  const pending = inFlightTranslations.get(key);
+  if (pending) return pending;
+
+  characterBudget.reserve(text);
+
+  const translation = fetchTranslation(text, targetLang, sourceLang);
+
+  inFlightTranslations.set(key, translation);
+
+  try {
+    const result = await translation;
+
+    cache.set(key, result);
+
+    return result;
+  } finally {
+    inFlightTranslations.delete(key);
+  }
+}
+
+async function fetchTranslation(
+  text: string,
+  targetLang: string,
+  sourceLang?: string,
+): Promise<TranslateResponse> {
   let data: DeepLTranslationResponse;
 
   try {
@@ -36,8 +65,8 @@ export async function translateWithDeepL(
     throw createAppError(502, 'TRANSLATION_UNAVAILABLE', 'Empty response from provider');
   }
 
-  const result = { translatedText: first.text, detectedSourceLang: first.detected_source_language };
-  cache.set(key, result);
-
-  return result;
+  return {
+    translatedText: first.text,
+    detectedSourceLang: first.detected_source_language,
+  };
 }

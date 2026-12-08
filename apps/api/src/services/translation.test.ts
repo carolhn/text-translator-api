@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppError } from '../errors/app-error';
 
 const { translateTextMock } = vi.hoisted(() => ({
@@ -13,6 +13,9 @@ describe('translateWithDeepL', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('returns and caches a successful translation', async () => {
@@ -85,5 +88,139 @@ describe('translateWithDeepL', () => {
       code: 'TRANSLATION_UNAVAILABLE',
       message: 'Empty response from provider',
     });
+  });
+
+  it('deduplicates concurrent identical translations', async () => {
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    const results = await Promise.all([
+      translateWithDeepL('Ola', 'EN', 'PT'),
+      translateWithDeepL('Ola', 'EN', 'PT'),
+      translateWithDeepL('Ola', 'EN', 'PT'),
+    ]);
+
+    expect(results).toEqual(
+      Array.from({ length: 3 }, () => ({
+        translatedText: 'Hello',
+        detectedSourceLang: 'PT',
+      })),
+    );
+
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows retrying after a failed concurrent translation', async () => {
+    translateTextMock.mockRejectedValueOnce(
+      createAppError(502, 'TRANSLATION_UNAVAILABLE', 'Provider failed'),
+    );
+
+    const { translateWithDeepL } = await import('./translation');
+
+    const results = await Promise.allSettled([
+      translateWithDeepL('Ola', 'EN'),
+      translateWithDeepL('Ola', 'EN'),
+    ]);
+
+    expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected']);
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+
+    translateTextMock.mockResolvedValueOnce({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    await expect(translateWithDeepL('Ola', 'EN')).resolves.toEqual({
+      translatedText: 'Hello',
+      detectedSourceLang: 'PT',
+    });
+    expect(translateTextMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('blocks translations when the daily character budget is exhausted', async () => {
+    vi.stubEnv('DAILY_CHARACTER_BUDGET', '5');
+
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    await translateWithDeepL('Ola!!', 'EN');
+
+    await expect(translateWithDeepL('Oi', 'EN')).rejects.toMatchObject({
+      status: 503,
+      code: 'DAILY_BUDGET_EXCEEDED',
+    });
+
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not consume additional budget for cached translations', async () => {
+    vi.stubEnv('DAILY_CHARACTER_BUDGET', '3');
+
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    const first = await translateWithDeepL('Ola', 'EN');
+    const second = await translateWithDeepL('Ola', 'EN');
+
+    expect(second).toEqual(first);
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reserves the character budget only once for identical concurrent translations', async () => {
+    vi.stubEnv('DAILY_CHARACTER_BUDGET', '3');
+
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    const results = await Promise.all([
+      translateWithDeepL('Ola', 'EN'),
+      translateWithDeepL('Ola', 'EN'),
+      translateWithDeepL('Ola', 'EN'),
+    ]);
+
+    expect(results).toHaveLength(3);
+
+    expect(results[0]).toEqual(results[1]);
+    expect(results[1]).toEqual(results[2]);
+
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents concurrent different translations from exceeding the budget', async () => {
+    vi.stubEnv('DAILY_CHARACTER_BUDGET', '3');
+
+    translateTextMock.mockResolvedValue({
+      translations: [{ text: 'Hello', detected_source_language: 'PT' }],
+    });
+
+    const { translateWithDeepL } = await import('./translation');
+
+    const results = await Promise.allSettled([
+      translateWithDeepL('Ola', 'EN'),
+      translateWithDeepL('Oi', 'EN'),
+    ]);
+
+    expect(results[0].status).toBe('fulfilled');
+
+    expect(results[1]).toMatchObject({
+      status: 'rejected',
+      reason: {
+        status: 503,
+        code: 'DAILY_BUDGET_EXCEEDED',
+      },
+    });
+
+    expect(translateTextMock).toHaveBeenCalledTimes(1);
   });
 });

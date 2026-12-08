@@ -2,13 +2,15 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './errors/error-handler';
-import { translateRateLimit } from './middlewares/rate-limit';
+import { createReadRateLimit, createTranslateRateLimit } from './middlewares/rate-limit';
 import { languagesRouter } from './routes/languages';
 import { translateRouter } from './routes/translate';
 import { usageRouter } from './routes/usage';
 
 export function createApp() {
   const app = express();
+
+  app.set('trust proxy', env.TRUST_PROXY_CIDRS.length > 0 ? env.TRUST_PROXY_CIDRS : false);
 
   app.use(
     cors({
@@ -20,11 +22,17 @@ export function createApp() {
     }),
   );
 
-  app.use(express.json());
+  app.use(
+    '/translate',
+    createTranslateRateLimit(),
+    express.json({
+      limit: env.MAX_REQUEST_BODY_BYTES,
+    }),
+    translateRouter,
+  );
 
-  app.use('/translate', translateRateLimit, translateRouter);
-  app.use('/languages', languagesRouter);
-  app.use('/usage', usageRouter);
+  app.use('/languages', createReadRateLimit(), languagesRouter);
+  app.use('/usage', createReadRateLimit(), usageRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

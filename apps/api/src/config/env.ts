@@ -13,8 +13,26 @@ const envSchema = z.object({
   MAX_TEXT_LENGTH: z.coerce.number().int().positive().default(1500),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+  READ_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
+  DAILY_CHARACTER_BUDGET: z.coerce.number().int().positive().default(10_000),
   TRANSLATION_CACHE_TTL_MS: z.coerce.number().int().positive().default(3_600_000),
   TRANSLATION_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().default(500),
+  MAX_REQUEST_BODY_BYTES: z.coerce.number().int().positive().default(16_384),
+  TRUST_PROXY_CIDRS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value.trim() === '' ? [] : value.split(',').map((entry) => entry.trim()),
+    )
+    .pipe(
+      z.array(
+        z
+          .union([z.ipv4(), z.ipv6(), z.cidrv4(), z.cidrv6()])
+          .refine((value) => !value.endsWith('/0'), {
+            message: 'Trusting all IP addresses is not allowed',
+          }),
+      ),
+    ),
 });
 
 const result = envSchema.safeParse(process.env);
