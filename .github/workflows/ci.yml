@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   validate:
@@ -95,3 +95,36 @@ jobs:
             --build-arg "NODE_VERSION=$(cat .nvmrc | tr -d '\r\n')" \
             -f apps/web/Dockerfile \
             -t text-translator-web:ci .
+
+  deploy:
+    name: Deploy to production
+    needs: validate
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Deploy backend
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_API_SERVICE_ID: ${{ vars.RENDER_API_SERVICE_ID }}
+        run: bash .github/scripts/deploy-render.sh "$RENDER_API_SERVICE_ID"
+
+      - name: Deploy frontend
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_WEB_SERVICE_ID: ${{ vars.RENDER_WEB_SERVICE_ID }}
+        run: bash .github/scripts/deploy-render.sh "$RENDER_WEB_SERVICE_ID"
+
+      - name: Run production smoke tests
+        env:
+          PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}
+        run: bash .github/scripts/smoke-test.sh
