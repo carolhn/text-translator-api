@@ -8,3 +8,18 @@ export interface TranslateResponse {
   translatedText: string;
   detectedSourceLang: string;
 }
+
+export interface ApiError {
+  code: string;
+  message: string;
+}
+
+export interface Language {
+  code: string;
+  name: string;
+}
+
+export interface LanguagesResponse {
+  source: Language[];
+  target: Language[];
+}

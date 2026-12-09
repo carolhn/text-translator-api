@@ -1,0 +1,23 @@
+import { OfflineBanner } from '@/components/offline-banner';
+import { PwaUpdate } from '@/components/pwa-update';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Translator } from '@/components/translator';
+import { useOnlineStatus } from '@/hooks/use-online-status';
+
+export default function App() {
+  const isOnline = useOnlineStatus();
+
+  return (
+    <main className="mx-auto max-w-2xl space-y-4 p-4 sm:p-8">
+      <header className="flex justify-end">
+        <ThemeToggle />
+      </header>
+
+      {!isOnline && <OfflineBanner />}
+
+      <Translator isOnline={isOnline} />
+
+      <PwaUpdate />
+    </main>
+  );
+}
