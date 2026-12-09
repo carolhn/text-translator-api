@@ -19,7 +19,7 @@ export const openApiDocument = {
 
   info: {
     title: 'Text Translator API',
-    version: '0.0.0',
+    version: '1.0.0',
     description: 'REST API for text translation and supported languages.',
   },
 
