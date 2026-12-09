@@ -4,7 +4,7 @@
 
 The Text Translator application uses structured backend
 logs and operational metrics to support troubleshooting,
-performance analysis and quota monitoring.
+performance analysis and daily budget monitoring.
 
 The frontend uses a React Error Boundary to recover
 from unexpected rendering failures.
@@ -42,12 +42,9 @@ through the `X-Request-ID` response header.
 | translation.cache_hit        | Cached translation                                 |
 | translation.coalesced        | Deduplicated concurrent request                    |
 | translation.provider_request | Provider request attempt and character reservation |
-| quota.snapshot               | Current DeepL quota reported by the provider       |
 
-Daily character reservations and provider-reported
-consumption represent different measurements.
-
-Quota snapshots are recorded when usage is requested.
+Daily character reservations are monitored independently
+from the provider's monthly quota.
 
 ## Frontend Error Recovery
 
@@ -82,8 +79,6 @@ privacy requirements.
 
 | Indicator           | Condition                                              | Action                                       |
 | ------------------- | ------------------------------------------------------ | -------------------------------------------- |
-| Provider quota      | 80% consumed                                           | Review usage                                 |
-| Provider quota      | 95% consumed                                           | Reduce consumption                           |
 | Daily budget        | 80% reserved                                           | Review translation traffic                   |
 | Server errors       | More than 5% over 5 minutes, with at least 20 requests | Investigate failures                         |
 | Translation latency | P95 above 3000 ms for 5 minutes                        | Investigate performance                      |

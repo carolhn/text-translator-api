@@ -78,7 +78,6 @@ const refresh = vi.fn(async () => undefined);
 function renderTranslator(
   options: {
     isOnline?: boolean;
-    onTranslationSuccess?: () => void;
     languages?: ReturnType<typeof useLanguages>['state'];
   } = {},
 ) {
@@ -93,12 +92,7 @@ function renderTranslator(
     retry,
   });
 
-  return render(
-    <Translator
-      isOnline={options.isOnline ?? true}
-      onTranslationSuccess={options.onTranslationSuccess}
-    />,
-  );
+  return render(<Translator isOnline={options.isOnline ?? true} />);
 }
 
 describe('Translator', () => {
@@ -119,21 +113,19 @@ describe('Translator', () => {
     });
   });
 
-  it('saves a successful translation and notifies its caller', async () => {
+  it('saves a successful translation in history', async () => {
     const user = userEvent.setup();
-    const onTranslationSuccess = vi.fn();
     translateMock.mockResolvedValue({
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
     });
 
-    renderTranslator({ onTranslationSuccess });
+    renderTranslator();
 
     await user.type(screen.getByLabelText('Text'), 'Hello world');
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
-    expect(onTranslationSuccess).toHaveBeenCalledOnce();
     expect(add).toHaveBeenCalledWith({
       text: 'Hello world',
       targetLang: 'PT-BR',
@@ -142,18 +134,16 @@ describe('Translator', () => {
     });
   });
 
-  it('shows a translation error without saving or notifying', async () => {
+  it('shows a translation error without saving to history', async () => {
     const user = userEvent.setup();
-    const onTranslationSuccess = vi.fn();
     translateMock.mockRejectedValue(new Error('request failed'));
 
-    renderTranslator({ onTranslationSuccess });
+    renderTranslator();
 
     await user.type(screen.getByLabelText('Text'), 'Hello world');
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Could not translate now. Try again.')).toBeInTheDocument();
-    expect(onTranslationSuccess).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
 

@@ -43,26 +43,4 @@ describe('operational metrics', () => {
       dailyLimitCharacters: 10_000,
     });
   });
-
-  it('records quota snapshots', () => {
-    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-    recordMetric({
-      event: 'quota.snapshot',
-      usedCharacters: 100,
-      limitCharacters: 500,
-      remainingCharacters: 400,
-    });
-
-    const log = JSON.parse(String(consoleLog.mock.calls[0]?.[0]));
-
-    expect(log).toEqual({
-      timestamp: expect.any(String),
-      level: 'info',
-      event: 'quota.snapshot',
-      usedCharacters: 100,
-      limitCharacters: 500,
-      remainingCharacters: 400,
-    });
-  });
 });

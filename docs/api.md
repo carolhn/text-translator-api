@@ -31,7 +31,6 @@ Swagger UI is available at http://localhost:3333/docs/.
 | ------ | ------------ | ------------------------------------- |
 | POST   | `/translate` | Translate text into a target language |
 | GET    | `/languages` | Retrieve supported languages          |
-| GET    | `/usage`     | Retrieve translation quota usage      |
 
 ## Security
 

@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node e2e/mocks/deepl.mts',
-      url: 'http://127.0.0.1:3335/v2/usage',
+      url: 'http://127.0.0.1:3335/v2/languages?type=source',
       reuseExistingServer: false,
     },
     {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '../config/env';
-import { getLanguages, getUsage, translateText } from './deepl';
+import { getLanguages, translateText } from './deepl';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -98,28 +98,6 @@ describe('DeepL provider', () => {
     });
   });
 
-  describe('getUsage', () => {
-    it('returns the current translation quota usage', async () => {
-      const usage = {
-        character_count: 320,
-        character_limit: 500,
-      };
-
-      mockJsonResponse(usage);
-
-      await expect(getUsage()).resolves.toEqual(usage);
-
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-
-      expect(fetchMock).toHaveBeenCalledWith(`${env.DEEPL_API_URL}/v2/usage`, {
-        headers: {
-          Authorization: `DeepL-Auth-Key ${env.DEEPL_API_KEY}`,
-        },
-        signal: expect.any(AbortSignal),
-      });
-    });
-  });
-
   describe('error handling', () => {
     it.each([
       {
@@ -202,22 +180,6 @@ describe('DeepL provider', () => {
       },
     );
 
-    it.each([
-      {},
-      { character_count: -1, character_limit: 500 },
-      { character_count: '100', character_limit: 500 },
-      { character_count: 100, character_limit: -500 },
-      { character_count: 10.5, character_limit: 500 },
-    ])('rejects invalid usage responses: %j', async (payload) => {
-      mockJsonResponse(payload);
-
-      await expect(getUsage()).rejects.toMatchObject({
-        status: 502,
-        code: 'TRANSLATION_UNAVAILABLE',
-        message: 'Invalid response from provider',
-      });
-    });
-
     it('handles network failures', async () => {
       fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 
@@ -233,11 +195,10 @@ describe('DeepL provider', () => {
       const timeoutSpy = vi.spyOn(AbortSignal, 'timeout');
 
       mockJsonResponse({
-        character_count: 320,
-        character_limit: 500,
+        translations: [{ detected_source_language: 'PT', text: 'Hello' }],
       });
 
-      await getUsage();
+      await translateText('Olá', 'EN');
 
       expect(timeoutSpy).toHaveBeenCalledWith(10_000);
     });
@@ -245,7 +206,7 @@ describe('DeepL provider', () => {
     it('handles request timeout errors', async () => {
       fetchMock.mockRejectedValueOnce(new DOMException('Request timed out', 'TimeoutError'));
 
-      await expect(getUsage()).rejects.toMatchObject({
+      await expect(translateText('Olá', 'EN')).rejects.toMatchObject({
         name: 'AppError',
         status: 502,
         code: 'TRANSLATION_UNAVAILABLE',
@@ -263,7 +224,7 @@ describe('DeepL provider', () => {
         }),
       );
 
-      await expect(getUsage()).rejects.toMatchObject({
+      await expect(translateText('Olá', 'EN')).rejects.toMatchObject({
         name: 'AppError',
         status: 502,
         code: 'TRANSLATION_UNAVAILABLE',

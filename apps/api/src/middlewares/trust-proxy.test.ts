@@ -1,11 +1,10 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../services/usage', () => ({
-  getUsage: vi.fn().mockResolvedValue({
-    usedCharacters: 10,
-    limitCharacters: 100,
-    remainingCharacters: 90,
+vi.mock('../services/languages', () => ({
+  getLanguages: vi.fn().mockResolvedValue({
+    source: [],
+    target: [],
   }),
 }));
 
@@ -34,9 +33,9 @@ describe('trusted proxies', () => {
 
     const app = createApp();
 
-    const first = await request(app).get('/usage');
+    const first = await request(app).get('/languages');
 
-    const second = await request(app).get('/usage').set('X-Forwarded-For', '203.0.113.10');
+    const second = await request(app).get('/languages').set('X-Forwarded-For', '203.0.113.10');
 
     expect(first.status).toBe(200);
     expect(second.status).toBe(429);
@@ -50,9 +49,9 @@ describe('trusted proxies', () => {
 
     const app = createApp();
 
-    const first = await request(app).get('/usage').set('X-Forwarded-For', '203.0.113.10');
+    const first = await request(app).get('/languages').set('X-Forwarded-For', '203.0.113.10');
 
-    const second = await request(app).get('/usage').set('X-Forwarded-For', '203.0.113.20');
+    const second = await request(app).get('/languages').set('X-Forwarded-For', '203.0.113.20');
 
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
@@ -66,11 +65,11 @@ describe('trusted proxies', () => {
     const app = createApp();
 
     const first = await request(app)
-      .get('/usage')
+      .get('/languages')
       .set('X-Forwarded-For', '198.51.100.10, 203.0.113.10');
 
     const second = await request(app)
-      .get('/usage')
+      .get('/languages')
       .set('X-Forwarded-For', '198.51.100.20, 203.0.113.10');
 
     expect(first.status).toBe(200);

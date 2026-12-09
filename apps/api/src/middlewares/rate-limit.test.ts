@@ -2,10 +2,9 @@ import type { Express } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { translateWithDeepLMock, getLanguagesMock, getUsageMock } = vi.hoisted(() => ({
+const { translateWithDeepLMock, getLanguagesMock } = vi.hoisted(() => ({
   translateWithDeepLMock: vi.fn(),
   getLanguagesMock: vi.fn(),
-  getUsageMock: vi.fn(),
 }));
 
 vi.mock('../services/translation', () => ({
@@ -14,10 +13,6 @@ vi.mock('../services/translation', () => ({
 
 vi.mock('../services/languages', () => ({
   getLanguages: getLanguagesMock,
-}));
-
-vi.mock('../services/usage', () => ({
-  getUsage: getUsageMock,
 }));
 
 describe('API rate limiting', () => {
@@ -44,12 +39,6 @@ describe('API rate limiting', () => {
     getLanguagesMock.mockResolvedValue({
       source: [],
       target: [],
-    });
-
-    getUsageMock.mockResolvedValue({
-      usedCharacters: 10,
-      limitCharacters: 100,
-      remainingCharacters: 90,
     });
   });
 
@@ -81,16 +70,5 @@ describe('API rate limiting', () => {
     expect(second.body.code).toBe('RATE_LIMITED');
     expect(second.headers['retry-after']).toBeDefined();
     expect(getLanguagesMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('rate limits requests to the usage endpoint independently', async () => {
-    const first = await request(app).get('/usage');
-    const second = await request(app).get('/usage');
-
-    expect(first.status).toBe(200);
-    expect(second.status).toBe(429);
-    expect(second.body.code).toBe('RATE_LIMITED');
-    expect(second.headers['retry-after']).toBeDefined();
-    expect(getUsageMock).toHaveBeenCalledTimes(1);
   });
 });

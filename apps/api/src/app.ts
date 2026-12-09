@@ -7,7 +7,6 @@ import { requestLogger } from './middlewares/request-logger';
 import { docsRouter } from './routes/docs';
 import { languagesRouter } from './routes/languages';
 import { translateRouter } from './routes/translate';
-import { usageRouter } from './routes/usage';
 
 export function createApp() {
   const app = express();
@@ -36,7 +35,6 @@ export function createApp() {
   );
 
   app.use('/languages', createReadRateLimit(), languagesRouter);
-  app.use('/usage', createReadRateLimit(), usageRouter);
 
   if (env.API_DOCS_ENABLED) {
     app.use(docsRouter);

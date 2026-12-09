@@ -2,7 +2,7 @@ import type { RequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 
-const knownRoutes = new Set(['/translate', '/languages', '/usage']);
+const knownRoutes = new Set(['/translate', '/languages']);
 
 const knownErrorCodes = new Set([
   'VALIDATION_ERROR',

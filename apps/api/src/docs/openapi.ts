@@ -20,8 +20,7 @@ export const openApiDocument = {
   info: {
     title: 'Text Translator API',
     version: '0.0.0',
-    description:
-      'REST API for text translation, supported languages and translation quota monitoring.',
+    description: 'REST API for text translation and supported languages.',
   },
 
   servers: [
@@ -31,7 +30,7 @@ export const openApiDocument = {
     },
   ],
 
-  tags: [{ name: 'Translation' }, { name: 'Languages' }, { name: 'Usage' }],
+  tags: [{ name: 'Translation' }, { name: 'Languages' }],
 
   paths: {
     '/translate': {
@@ -71,22 +70,6 @@ export const openApiDocument = {
 
         responses: {
           '200': jsonResponse('Supported source and target languages', 'LanguagesResponse'),
-          '429': jsonResponse('Too many requests', 'ApiError'),
-          '500': jsonResponse('Unexpected internal error', 'ApiError'),
-          '502': jsonResponse('Provider unavailable or rejected request', 'ApiError'),
-          '503': jsonResponse('Provider quota exceeded', 'ApiError'),
-        },
-      },
-    },
-
-    '/usage': {
-      get: {
-        tags: ['Usage'],
-        summary: 'Get translation quota usage',
-        operationId: 'getUsage',
-
-        responses: {
-          '200': jsonResponse('Current provider quota usage', 'UsageResponse'),
           '429': jsonResponse('Too many requests', 'ApiError'),
           '500': jsonResponse('Unexpected internal error', 'ApiError'),
           '502': jsonResponse('Provider unavailable or rejected request', 'ApiError'),
@@ -176,31 +159,6 @@ export const openApiDocument = {
             items: {
               $ref: '#/components/schemas/Language',
             },
-          },
-        },
-      },
-
-      UsageResponse: {
-        type: 'object',
-        required: ['usedCharacters', 'limitCharacters', 'remainingCharacters'],
-
-        properties: {
-          usedCharacters: {
-            type: 'integer',
-            minimum: 0,
-            example: 300,
-          },
-
-          limitCharacters: {
-            type: 'integer',
-            minimum: 0,
-            example: 1000000,
-          },
-
-          remainingCharacters: {
-            type: 'integer',
-            minimum: 0,
-            example: 999700,
           },
         },
       },

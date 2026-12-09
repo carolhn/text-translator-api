@@ -56,13 +56,4 @@ echo "Checking CORS..."
 tr -d '\r' < "$TEMP_DIR/api-headers" \
   | grep -Fix "Access-Control-Allow-Origin: $WEB_URL" > /dev/null
 
-echo "Checking translation quota..."
-
-request "$API_URL/usage" \
-  | jq -e '
-    (.usedCharacters | type == "number") and
-    (.limitCharacters | type == "number") and
-    (.remainingCharacters | type == "number")
-  ' > /dev/null
-
 echo "All production smoke tests passed"

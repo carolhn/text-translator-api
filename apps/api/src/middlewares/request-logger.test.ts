@@ -19,7 +19,7 @@ describe('request logger', () => {
       res.status(429).json({ code: 'RATE_LIMITED' });
     });
 
-    app.get('/usage', (_req, res) => {
+    app.get('/quota', (_req, res) => {
       res.locals.errorCode = 'QUOTA_EXCEEDED';
       res.status(503).json({ code: 'QUOTA_EXCEEDED' });
     });
@@ -100,15 +100,16 @@ describe('request logger', () => {
     });
   });
 
-  it('logs server errors at the error level', async () => {
+  it('logs provider quota errors with their known code', async () => {
     const app = createTestApp();
 
-    await request(app).get('/usage');
+    await request(app).get('/quota');
 
     expect(getLastLog()).toMatchObject({
       level: 'error',
-      route: '/usage',
+      route: 'unknown',
       statusCode: 503,
+      errorCode: 'QUOTA_EXCEEDED',
     });
   });
 
@@ -147,13 +148,13 @@ describe('request logger', () => {
 
     app.use(requestLogger);
 
-    app.get('/usage', (_req, res) => {
+    app.get('/languages', (_req, res) => {
       res.locals.errorCode = 'confidential-information';
 
       res.sendStatus(500);
     });
 
-    await request(app).get('/usage');
+    await request(app).get('/languages');
 
     expect(getLastLog()).toMatchObject({
       level: 'error',

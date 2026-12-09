@@ -12,7 +12,6 @@ quota and preserve service availability.
 | --------------- | --------------- | ---------- |
 | POST /translate | 20              | 60 seconds |
 | GET /languages  | 60              | 60 seconds |
-| GET /usage      | 60              | 60 seconds |
 
 Each endpoint has an independent rate limiter.
 

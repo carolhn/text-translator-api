@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_URL, ApiRequestError, NetworkError, getLanguages, getUsage, translate } from './api';
+import { API_URL, ApiRequestError, NetworkError, getLanguages, translate } from './api';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -85,19 +85,6 @@ describe('translate', () => {
   });
 });
 
-describe('getUsage', () => {
-  it('sends a GET without body', async () => {
-    const usage = { usedCharacters: 10, limitCharacters: 500000, remainingCharacters: 499990 };
-    fetchMock.mockResolvedValue(jsonResponse(usage));
-
-    await expect(getUsage()).resolves.toEqual(usage);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${API_URL}/usage`);
-    expect(init.method).toBe('GET');
-    expect(init.body).toBeUndefined();
-  });
-});
-
 describe('getLanguages', () => {
   it('fetches available source and target languages', async () => {
     const languages = {
@@ -127,8 +114,7 @@ describe('API error responses', () => {
       }),
     );
 
-    await expect(getUsage()).rejects.toMatchObject({
-      name: 'ApiRequestError',
+    await expect(getLanguages()).rejects.toMatchObject({
       status: 503,
       code: 'UNKNOWN_ERROR',
       message: 'Service Unavailable',
@@ -143,7 +129,7 @@ describe('API error responses', () => {
       }),
     );
 
-    await expect(getUsage()).rejects.toMatchObject({
+    await expect(getLanguages()).rejects.toMatchObject({
       status: 500,
       code: 'UNKNOWN_ERROR',
       message: 'Request failed',
@@ -161,10 +147,10 @@ describe('request cancellation and timeout', () => {
 
     fetchMock.mockRejectedValue(abortError);
 
-    await expect(getUsage({ signal: controller.signal })).rejects.toBe(abortError);
+    await expect(getLanguages({ signal: controller.signal })).rejects.toBe(abortError);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_URL}/usage`,
+      `${API_URL}/languages`,
       expect.objectContaining({
         signal: expect.objectContaining({
           aborted: true,
@@ -178,13 +164,12 @@ describe('request cancellation and timeout', () => {
 
     fetchMock.mockResolvedValue(
       jsonResponse({
-        usedCharacters: 10,
-        limitCharacters: 100,
-        remainingCharacters: 90,
+        source: [],
+        target: [],
       }),
     );
 
-    await getUsage({ signal: controller.signal });
+    await getLanguages({ signal: controller.signal });
 
     const requestSignal = fetchMock.mock.calls[0]?.[1]?.signal;
 
@@ -201,13 +186,12 @@ describe('request cancellation and timeout', () => {
 
     fetchMock.mockResolvedValue(
       jsonResponse({
-        usedCharacters: 10,
-        limitCharacters: 100,
-        remainingCharacters: 90,
+        source: [],
+        target: [],
       }),
     );
 
-    await getUsage();
+    await getLanguages();
 
     expect(timeoutSpy).toHaveBeenCalledWith(15_000);
   });
@@ -217,13 +201,12 @@ describe('request cancellation and timeout', () => {
 
     fetchMock.mockResolvedValue(
       jsonResponse({
-        usedCharacters: 10,
-        limitCharacters: 100,
-        remainingCharacters: 90,
+        source: [],
+        target: [],
       }),
     );
 
-    await getUsage({ timeoutMs: 5000 });
+    await getLanguages({ timeoutMs: 5000 });
 
     expect(timeoutSpy).toHaveBeenCalledWith(5000);
   });
