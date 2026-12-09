@@ -22,7 +22,7 @@ jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -81,3 +81,17 @@ jobs:
             test-results/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            --build-arg "NODE_VERSION=$(cat .nvmrc | tr -d '\r\n')" \
+            -f apps/api/Dockerfile \
+            -t text-translator-api:ci .
+
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            --build-arg "NODE_VERSION=$(cat .nvmrc | tr -d '\r\n')" \
+            -f apps/web/Dockerfile \
+            -t text-translator-web:ci .
