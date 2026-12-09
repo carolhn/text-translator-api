@@ -10,12 +10,6 @@ type Metric =
       reservedCharacters: number;
       dailyReservedCharacters: number;
       dailyLimitCharacters: number;
-    }
-  | {
-      event: 'quota.snapshot';
-      usedCharacters: number;
-      limitCharacters: number;
-      remainingCharacters: number;
     };
 
 export function recordMetric(metric: Metric): void {

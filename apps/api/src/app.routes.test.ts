@@ -3,10 +3,9 @@ import request from 'supertest';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppError } from './errors/app-error';
 
-const { translateWithDeepLMock, getLanguagesMock, getUsageMock } = vi.hoisted(() => ({
+const { translateWithDeepLMock, getLanguagesMock } = vi.hoisted(() => ({
   translateWithDeepLMock: vi.fn(),
   getLanguagesMock: vi.fn(),
-  getUsageMock: vi.fn(),
 }));
 
 vi.mock('./services/translation', () => ({
@@ -15,10 +14,6 @@ vi.mock('./services/translation', () => ({
 
 vi.mock('./services/languages', () => ({
   getLanguages: getLanguagesMock,
-}));
-
-vi.mock('./services/usage', () => ({
-  getUsage: getUsageMock,
 }));
 
 describe('API routes', () => {
@@ -79,21 +74,11 @@ describe('API routes', () => {
     });
   });
 
-  it('returns usage data', async () => {
-    getUsageMock.mockResolvedValue({
-      usedCharacters: 20,
-      limitCharacters: 100,
-      remainingCharacters: 80,
-    });
-
+  it('does not expose the removed usage endpoint', async () => {
     const response = await request(app).get('/usage');
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      usedCharacters: 20,
-      limitCharacters: 100,
-      remainingCharacters: 80,
-    });
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe('NOT_FOUND');
   });
 
   it('returns a not-found error for unknown routes', async () => {

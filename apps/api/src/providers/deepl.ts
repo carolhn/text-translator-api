@@ -4,13 +4,11 @@ import { createAppError } from '../errors/app-error';
 import {
   deepLLanguagesResponseSchema,
   deepLTranslationResponseSchema,
-  deepLUsageResponseSchema,
   type DeepLLanguage,
   type DeepLTranslationResponse,
-  type DeepLUsageResponse,
 } from '../schemas/deepl';
 
-export type { DeepLLanguage, DeepLTranslationResponse, DeepLUsageResponse } from '../schemas/deepl';
+export type { DeepLLanguage, DeepLTranslationResponse } from '../schemas/deepl';
 
 async function deeplRequest<T>(
   path: string,
@@ -78,8 +76,4 @@ export function translateText(
 
 export function getLanguages(type: 'source' | 'target'): Promise<DeepLLanguage[]> {
   return deeplRequest(`/v2/languages?type=${type}`, deepLLanguagesResponseSchema);
-}
-
-export function getUsage(): Promise<DeepLUsageResponse> {
-  return deeplRequest('/v2/usage', deepLUsageResponseSchema);
 }

@@ -9,17 +9,12 @@ describe('OpenAPI specification', () => {
   });
 
   it('documents all supported API endpoints', () => {
-    expect(Object.keys(openApiDocument.paths).sort()).toEqual([
-      '/languages',
-      '/translate',
-      '/usage',
-    ]);
+    expect(Object.keys(openApiDocument.paths).sort()).toEqual(['/languages', '/translate']);
   });
 
   it('documents the supported HTTP methods', () => {
     expect(openApiDocument.paths['/translate'].post).toBeDefined();
     expect(openApiDocument.paths['/languages'].get).toBeDefined();
-    expect(openApiDocument.paths['/usage'].get).toBeDefined();
   });
 
   it('does not expose provider credentials', () => {
