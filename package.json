@@ -14,13 +14,16 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "dev": "concurrently -k -n API,WEB \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev -w @translator/api",
     "dev:web": "npm run dev -w @translator/web",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build --workspaces --if-present",
-    "validate:fix": "npm run format && npm run validate"
+    "validate:fix": "npm run format && npm run validate",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report"
   },
   "repository": {
     "type": "git",
@@ -37,6 +40,8 @@
   "description": "",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
     "ajv": "^8.20.0",
     "concurrently": "^10.1.0",
     "eslint": "^10.15.0",
