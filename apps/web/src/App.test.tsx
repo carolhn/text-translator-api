@@ -3,7 +3,6 @@
 import { useLanguages } from '@/hooks/use-languages';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useTranslationHistory } from '@/hooks/use-translation-history';
-import { useUsage } from '@/hooks/use-usage';
 import { translate } from '@/lib/api';
 import { detectSourceLanguage } from '@/lib/language-detection';
 import { ThemeProvider } from '@/providers/theme-provider';
@@ -23,10 +22,6 @@ vi.mock('@/hooks/use-online-status', () => ({
 
 vi.mock('@/hooks/use-translation-history', () => ({
   useTranslationHistory: vi.fn(),
-}));
-
-vi.mock('@/hooks/use-usage', () => ({
-  useUsage: vi.fn(),
 }));
 
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -59,7 +54,6 @@ const targetLanguages = [
 const useLanguagesMock = vi.mocked(useLanguages);
 const useOnlineStatusMock = vi.mocked(useOnlineStatus);
 const useTranslationHistoryMock = vi.mocked(useTranslationHistory);
-const useUsageMock = vi.mocked(useUsage);
 const useRegisterSWMock = vi.mocked(useRegisterSW);
 const translateMock = vi.mocked(translate);
 const retryLanguages = vi.fn();
@@ -67,7 +61,6 @@ const refreshHistory = vi.fn(async () => undefined);
 const addHistory = vi.fn(async () => undefined);
 const removeHistory = vi.fn(async () => undefined);
 const clearHistory = vi.fn(async () => undefined);
-const refreshUsage = vi.fn();
 const setOfflineReady = vi.fn();
 const setNeedRefresh = vi.fn();
 const updateServiceWorker = vi.fn().mockResolvedValue(undefined);
@@ -106,17 +99,6 @@ describe('App integration', () => {
       remove: removeHistory,
       clear: clearHistory,
     });
-    useUsageMock.mockReturnValue({
-      state: {
-        status: 'ready',
-        data: {
-          usedCharacters: 100_000,
-          limitCharacters: 500_000,
-          remainingCharacters: 400_000,
-        },
-      },
-      refresh: refreshUsage,
-    });
     useRegisterSWMock.mockReturnValue({
       offlineReady: [false, setOfflineReady],
       needRefresh: [false, setNeedRefresh],
@@ -130,21 +112,18 @@ describe('App integration', () => {
     expect(screen.getByText('Text Translator')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ativar tema escuro' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Translation quota usage' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Translation quota usage' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByLabelText('Text')).toBeInTheDocument();
     expect(screen.queryByText('You are offline')).not.toBeInTheDocument();
   });
 
-  it('shows offline guidance and the offline quota state when disconnected', async () => {
-    const user = userEvent.setup();
+  it('shows offline guidance when disconnected', () => {
     useOnlineStatusMock.mockReturnValue(false);
     useLanguagesMock.mockReturnValue({
       state: { status: 'offline' },
       retry: retryLanguages,
-    });
-    useUsageMock.mockReturnValue({
-      state: { status: 'offline' },
-      refresh: refreshUsage,
     });
 
     renderApp();
@@ -152,14 +131,9 @@ describe('App integration', () => {
     expect(screen.getByText('You are offline')).toBeInTheDocument();
     expect(screen.getByText('Languages unavailable offline')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Offline' })).toBeDisabled();
-
-    await user.click(screen.getByRole('button', { name: 'Translation quota usage' }));
-    expect(await screen.findByText('Quota unavailable offline')).toBeInTheDocument();
-    expect(useUsageMock).toHaveBeenCalledWith(false);
-    expect(refreshUsage).not.toHaveBeenCalled();
   });
 
-  it('refreshes quota usage after a successful translation', async () => {
+  it('saves a successful translation in history', async () => {
     const user = userEvent.setup();
     translateMock.mockResolvedValue({
       translatedText: 'Olá mundo',
@@ -182,22 +156,6 @@ describe('App integration', () => {
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
     });
-    expect(refreshUsage).toHaveBeenCalledOnce();
-  });
-
-  it('connects the quota retry action to the app refresh callback', async () => {
-    const user = userEvent.setup();
-    useUsageMock.mockReturnValue({
-      state: { status: 'error', message: 'The quota did not load.' },
-      refresh: refreshUsage,
-    });
-
-    renderApp();
-
-    await user.click(screen.getByRole('button', { name: 'Translation quota usage' }));
-    await user.click(await screen.findByRole('button', { name: 'Try again' }));
-
-    expect(refreshUsage).toHaveBeenCalledOnce();
   });
 
   it('shows the PWA update prompt inside the application', async () => {
@@ -240,7 +198,6 @@ describe('App integration', () => {
 
     expect(translateMock).not.toHaveBeenCalled();
     expect(addHistory).not.toHaveBeenCalled();
-    expect(refreshUsage).not.toHaveBeenCalled();
   });
 
   it('allows translation again after selecting a different target language', async () => {
@@ -286,7 +243,6 @@ describe('App integration', () => {
     expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
     expect(translateMock).not.toHaveBeenCalled();
     expect(addHistory).not.toHaveBeenCalled();
-    expect(refreshUsage).not.toHaveBeenCalled();
   });
 
   it('allows translation when the detected language differs from the target language', async () => {
@@ -316,7 +272,6 @@ describe('App integration', () => {
       targetLang: 'PT-BR',
     });
     expect(addHistory).toHaveBeenCalledOnce();
-    expect(refreshUsage).toHaveBeenCalledOnce();
   });
 
   it('allows translation when automatic language detection is inconclusive', async () => {

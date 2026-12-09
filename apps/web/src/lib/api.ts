@@ -3,7 +3,6 @@ import type {
   LanguagesResponse,
   TranslateRequest,
   TranslateResponse,
-  UsageResponse,
 } from '@translator/shared';
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -91,10 +90,6 @@ async function request<T>(
 
 export function translate(payload: TranslateRequest, options?: CallOptions) {
   return request<TranslateResponse>('/translate', { method: 'POST', body: payload, ...options });
-}
-
-export function getUsage(options?: CallOptions) {
-  return request<UsageResponse>('/usage', options);
 }
 
 export function getLanguages(options?: CallOptions) {

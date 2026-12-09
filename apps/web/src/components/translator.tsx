@@ -30,10 +30,9 @@ type Status =
 
 type TranslatorProps = {
   isOnline: boolean;
-  onTranslationSuccess?: () => void;
 };
 
-export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) {
+export function Translator({ isOnline }: TranslatorProps) {
   const { state: languages, retry } = useLanguages(isOnline);
   const history = useTranslationHistory();
 
@@ -93,8 +92,6 @@ export function Translator({ isOnline, onTranslationSuccess }: TranslatorProps) 
 
       return;
     }
-
-    onTranslationSuccess?.();
 
     void history.add({
       ...payload,
