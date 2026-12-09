@@ -38,7 +38,6 @@ npx playwright install chromium
 - Translation provider errors.
 - Translation history persistence, reuse and deletion.
 - Theme persistence.
-- Translation quota usage.
 - Desktop and mobile layouts.
 - Keyboard navigation.
 - Offline behavior and PWA functionality.

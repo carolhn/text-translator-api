@@ -85,7 +85,6 @@ Production smoke tests verify:
 - PWA manifest.
 - Service worker availability.
 - Supported languages endpoint.
-- Translation quota endpoint.
 - CORS configuration.
 
 Automated smoke tests do not submit translations to the provider.
@@ -100,9 +99,8 @@ Monitor the following structured application events:
 - `translation.cache_hit`
 - `translation.coalesced`
 - `translation.provider_request`
-- `quota.snapshot`
 
-Review HTTP errors, response times, rate limits and quota consumption regularly.
+Review HTTP errors, response times, rate limits and daily budget reservations regularly.
 
 Automatic alerts for quota usage and application error rates are not currently configured.
 
@@ -136,4 +134,4 @@ Automatic rollback is not currently implemented.
 
 ## Manual Verification
 
-After deployment, verify successful translation, quota display, translation history, theme persistence, responsive layout, PWA installation and offline access.
+After deployment, verify successful translation, supported languages, translation history, theme persistence, responsive layout, PWA installation and offline access.
