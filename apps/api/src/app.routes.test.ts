@@ -81,8 +81,8 @@ describe('API routes', () => {
     expect(response.body.code).toBe('NOT_FOUND');
   });
 
-  it('returns a not-found error for unknown routes', async () => {
-    const response = await request(app).get('/unknown');
+  it('returns a not-found error for the removed usage endpoint', async () => {
+    const response = await request(app).get('/usage');
 
     expect(response.status).toBe(404);
     expect(response.body.code).toBe('NOT_FOUND');
