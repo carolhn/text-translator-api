@@ -14,7 +14,7 @@ The Text Translator application is hosted on Render and deployed through GitHub 
 ## Production URLs
 
 - Backend: https://text-translator-api-whov.onrender.com
-- Frontend: FRONTEND_URL
+- Frontend: https://text-translator-web.onrender.com/
 
 Both services are available over HTTPS.
 
