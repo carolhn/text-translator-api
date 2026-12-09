@@ -22,17 +22,6 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === 'GET' && url.pathname === '/v2/usage') {
-    res.end(
-      JSON.stringify({
-        character_count: 125000,
-        character_limit: 500000,
-      }),
-    );
-
-    return;
-  }
-
   if (req.method === 'POST' && url.pathname === '/v2/translate') {
     let body = '';
 
