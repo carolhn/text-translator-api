@@ -142,7 +142,6 @@ describe('Translator', () => {
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
     expect(add).toHaveBeenCalledWith({
       text: 'Hello world',
-      sourceLang: 'EN',
       targetLang: 'PT-BR',
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -252,5 +251,15 @@ describe('Translator', () => {
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Detected language: UNKNOWN')).toBeInTheDocument();
+  });
+
+  it('defaults to automatic detection and Brazilian Portuguese', () => {
+    render(<Translator isOnline={true} />);
+
+    expect(screen.getByRole('combobox', { name: 'From' })).toHaveTextContent(
+      'Detect automatically',
+    );
+
+    expect(screen.getByRole('combobox', { name: 'To' })).toHaveTextContent('Portuguese (Brazil)');
   });
 });

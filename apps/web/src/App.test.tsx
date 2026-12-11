@@ -148,6 +148,7 @@ describe('App integration', () => {
 
   it('saves a successful translation in history', async () => {
     const user = userEvent.setup();
+
     translateMock.mockResolvedValue({
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -159,14 +160,14 @@ describe('App integration', () => {
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
+
     expect(translateMock).toHaveBeenCalledWith({
       text: 'Hello world',
-      sourceLang: 'EN',
       targetLang: 'PT-BR',
     });
+
     expect(addHistory).toHaveBeenCalledWith({
       text: 'Hello world',
-      sourceLang: 'EN',
       targetLang: 'PT-BR',
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -314,5 +315,34 @@ describe('App integration', () => {
       text: 'Hello',
       targetLang: 'PT-BR',
     });
+  });
+
+  it('does not save redundant translations detected by the provider', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue(null);
+
+    translateMock.mockResolvedValue({
+      translatedText: 'amanha tem cereja no bolo',
+      detectedSourceLang: 'PT',
+    });
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'amanha tem cereja no bolo');
+
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
+
+    expect(await screen.findByText('Translation not required')).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        'The text appears to be already in the selected target language. Please select a different target language.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    expect(screen.queryByText('Could not translate')).not.toBeInTheDocument();
   });
 });
