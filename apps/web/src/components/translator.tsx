@@ -37,7 +37,7 @@ export function Translator({ isOnline }: TranslatorProps) {
   const history = useTranslationHistory();
 
   const [text, setText] = useState('');
-  const [sourceLang, setSourceLang] = useState(AUTO_DETECT);
+  const [sourceLang, setSourceLang] = useState('EN');
   const [targetLang, setTargetLang] = useState('PT-BR');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
