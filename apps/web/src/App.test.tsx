@@ -74,6 +74,19 @@ function renderApp() {
   );
 }
 
+async function selectAutoDetect(user: ReturnType<typeof userEvent.setup>) {
+  screen.getByRole('combobox', { name: 'From' }).focus();
+
+  await user.keyboard('{Enter}');
+
+  const option = await screen.findByRole('option', {
+    name: 'Detect automatically',
+  });
+
+  option.focus();
+
+  await user.keyboard('{Enter}');
+}
 describe('App integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -148,10 +161,12 @@ describe('App integration', () => {
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
     expect(translateMock).toHaveBeenCalledWith({
       text: 'Hello world',
+      sourceLang: 'EN',
       targetLang: 'PT-BR',
     });
     expect(addHistory).toHaveBeenCalledWith({
       text: 'Hello world',
+      sourceLang: 'EN',
       targetLang: 'PT-BR',
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -237,6 +252,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Hoje está um dia muito bonito para passear.');
 
     expect(screen.getByText('Translation not required')).toBeInTheDocument();
@@ -257,6 +273,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     const text = 'Hello, how are you doing today?';
 
     await user.type(screen.getByLabelText('Text'), text);
@@ -286,6 +303,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Hello');
 
     expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled();

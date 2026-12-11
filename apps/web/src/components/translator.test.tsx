@@ -95,6 +95,20 @@ function renderTranslator(
   return render(<Translator isOnline={options.isOnline ?? true} />);
 }
 
+async function selectAutoDetect(user: ReturnType<typeof userEvent.setup>) {
+  screen.getByRole('combobox', { name: 'From' }).focus();
+
+  await user.keyboard('{Enter}');
+
+  const option = await screen.findByRole('option', {
+    name: 'Detect automatically',
+  });
+
+  option.focus();
+
+  await user.keyboard('{Enter}');
+}
+
 describe('Translator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -128,6 +142,7 @@ describe('Translator', () => {
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
     expect(add).toHaveBeenCalledWith({
       text: 'Hello world',
+      sourceLang: 'EN',
       targetLang: 'PT-BR',
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -202,6 +217,7 @@ describe('Translator', () => {
 
     renderTranslator();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Portuguese sentence long enough to detect.');
 
     expect(screen.getByText('Translation not required')).toBeInTheDocument();
