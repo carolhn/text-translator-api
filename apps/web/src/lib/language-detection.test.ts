@@ -65,4 +65,37 @@ describe('detectSourceLanguage', () => {
 
     expect(detectSourceLanguage('This is a sufficiently long sample text.')).toBe('EN');
   });
+
+  it('detects short Portuguese text with high confidence', () => {
+    detectAllMock.mockReturnValue([{ lang: 'pt', accuracy: 1 }]);
+
+    expect(detectSourceLanguage('eu tenho um gato')).toBe('PT');
+  });
+
+  it('rejects short text with insufficient confidence', () => {
+    detectAllMock.mockReturnValue([{ lang: 'pt', accuracy: 0.9 }]);
+
+    expect(detectSourceLanguage('eu tenho um gato')).toBeNull();
+  });
+
+  it('accepts short text at the minimum confidence threshold', () => {
+    detectAllMock.mockReturnValue([{ lang: 'pt', accuracy: 0.95 }]);
+
+    expect(detectSourceLanguage('eu tenho um gato')).toBe('PT');
+  });
+
+  it('rejects ambiguous short text despite high confidence', () => {
+    detectAllMock.mockReturnValue([
+      { lang: 'pt', accuracy: 0.98 },
+      { lang: 'es', accuracy: 0.85 },
+    ]);
+
+    expect(detectSourceLanguage('eu tenho um gato')).toBeNull();
+  });
+
+  it('preserves the confidence threshold for longer texts', () => {
+    detectAllMock.mockReturnValue([{ lang: 'pt', accuracy: 0.85 }]);
+
+    expect(detectSourceLanguage('Eu gosto de estudar programação')).toBe('PT');
+  });
 });

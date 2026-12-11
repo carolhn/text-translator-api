@@ -29,8 +29,8 @@ export function useLanguages(isOnline: boolean) {
 
         setState({
           status: 'ready',
-          source: buildLanguageOptions(source),
-          target: buildLanguageOptions(target),
+          source: buildLanguageOptions(source, ['EN', 'PT']),
+          target: buildLanguageOptions(target, ['EN-US', 'EN-GB', 'PT-BR', 'PT-PT']),
         });
       })
       .catch((error: unknown) => {
