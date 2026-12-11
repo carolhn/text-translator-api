@@ -71,6 +71,40 @@ describe('buildLanguageOptions', () => {
 
     expect(options).toEqual([{ code: 'qaa', label: 'Custom language' }]);
   });
+
+  it('prioritizes preferred languages before alphabetical ordering', () => {
+    const options = buildLanguageOptions(
+      [
+        { code: 'DE', name: 'German' },
+        { code: 'PT', name: 'Portuguese' },
+        { code: 'FR', name: 'French' },
+        { code: 'EN', name: 'English' },
+        { code: 'AR', name: 'Arabic' },
+      ],
+      ['EN', 'PT'],
+    );
+
+    expect(options.map((option) => option.code)).toEqual(['EN', 'PT', 'AR', 'FR', 'DE']);
+  });
+
+  it('does not add preferred languages that are unavailable', () => {
+    const options = buildLanguageOptions([{ code: 'DE', name: 'German' }], ['EN', 'PT']);
+
+    expect(options.map((option) => option.code)).toEqual(['DE']);
+  });
+
+  it('does not duplicate preferred languages', () => {
+    const options = buildLanguageOptions(
+      [
+        { code: 'EN', name: 'English' },
+        { code: 'EN', name: 'English' },
+        { code: 'PT', name: 'Portuguese' },
+      ],
+      ['EN', 'PT'],
+    );
+
+    expect(options.map((option) => option.code)).toEqual(['EN', 'PT']);
+  });
 });
 
 describe('normalizeLanguageCode', () => {

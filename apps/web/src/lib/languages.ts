@@ -34,17 +34,35 @@ function localizedLabel({ code, name }: Language): string {
   return name;
 }
 
-export function buildLanguageOptions(languages: Language[]): LanguageOption[] {
+export function buildLanguageOptions(
+  languages: Language[],
+  preferredCodes: string[] = [],
+): LanguageOption[] {
   const byName = new Map<string, Language>();
 
   for (const language of languages) {
     const current = byName.get(language.name);
+
     if (!current || language.code.length < current.code.length) {
       byName.set(language.name, language);
     }
   }
 
+  const priority = new Map(preferredCodes.map((code, index) => [code, index]));
+
   return [...byName.values()]
-    .map((language) => ({ code: language.code, label: localizedLabel(language) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'en'));
+    .map((language) => ({
+      code: language.code,
+      label: localizedLabel(language),
+    }))
+    .sort((a, b) => {
+      const priorityA = priority.get(a.code) ?? Infinity;
+      const priorityB = priority.get(b.code) ?? Infinity;
+
+      if (priorityA !== priorityB) {
+        return priorityA - priorityB;
+      }
+
+      return a.label.localeCompare(b.label, 'en');
+    });
 }
