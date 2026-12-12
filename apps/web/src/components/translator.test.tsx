@@ -63,7 +63,12 @@ const sourceLanguages = [
   { code: 'PT', label: 'Portuguese' },
 ];
 
-const targetLanguages = [{ code: 'PT-BR', label: 'Portuguese (Brazil)' }];
+const targetLanguages = [
+  { code: 'PT-BR', label: 'Portuguese (Brazil)' },
+  { code: 'EN-US', label: 'English (United States)' },
+  { code: 'EN-GB', label: 'English (United Kingdom)' },
+  { code: 'PT-PT', label: 'Portuguese (Portugal)' },
+];
 
 const useLanguagesMock = vi.mocked(useLanguages);
 const useTranslationHistoryMock = vi.mocked(useTranslationHistory);
@@ -93,6 +98,20 @@ function renderTranslator(
   });
 
   return render(<Translator isOnline={options.isOnline ?? true} />);
+}
+
+async function selectAutoDetect(user: ReturnType<typeof userEvent.setup>) {
+  screen.getByRole('combobox', { name: 'From' }).focus();
+
+  await user.keyboard('{Enter}');
+
+  const option = await screen.findByRole('option', {
+    name: 'Detect automatically',
+  });
+
+  option.focus();
+
+  await user.keyboard('{Enter}');
 }
 
 describe('Translator', () => {
@@ -202,6 +221,7 @@ describe('Translator', () => {
 
     renderTranslator();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Portuguese sentence long enough to detect.');
 
     expect(screen.getByText('Translation not required')).toBeInTheDocument();
@@ -236,5 +256,167 @@ describe('Translator', () => {
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Detected language: UNKNOWN')).toBeInTheDocument();
+  });
+
+  it('defaults to automatic detection and Brazilian Portuguese', () => {
+    render(<Translator isOnline={true} />);
+
+    expect(screen.getByRole('combobox', { name: 'From' })).toHaveTextContent(
+      'Detect automatically',
+    );
+
+    expect(screen.getByRole('combobox', { name: 'To' })).toHaveTextContent('Portuguese (Brazil)');
+  });
+
+  it('disables language swap when automatic detection is inconclusive', () => {
+    detectSourceLanguageMock.mockReturnValue(null);
+
+    render(<Translator isOnline={true} />);
+
+    expect(screen.getByRole('button', { name: 'Swap languages' })).toBeDisabled();
+  });
+
+  it('swaps manually selected languages', async () => {
+    const user = userEvent.setup();
+
+    render(<Translator isOnline={true} />);
+
+    screen.getByRole('combobox', { name: 'From' }).focus();
+    await user.keyboard('{Enter}');
+
+    const option = await screen.findByRole('option', {
+      name: 'English',
+    });
+
+    option.focus();
+    await user.keyboard('{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Swap languages' }));
+
+    expect(screen.getByRole('combobox', { name: 'From' })).toHaveTextContent('Portuguese');
+    expect(screen.getByRole('combobox', { name: 'To' })).toHaveTextContent(
+      'English (United States)',
+    );
+
+    expect(translateMock).not.toHaveBeenCalled();
+  });
+  it('uses the translated text as input after swapping languages', async () => {
+    const user = userEvent.setup();
+
+    translateMock.mockResolvedValue({
+      translatedText: 'Eu adoro comida brasileira.',
+      detectedSourceLang: 'EN',
+    });
+
+    render(<Translator isOnline={true} />);
+
+    await user.type(screen.getByLabelText('Text'), 'I love Brazilian food.');
+
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
+
+    expect(await screen.findByText('Eu adoro comida brasileira.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Swap languages' }));
+
+    expect(screen.getByLabelText('Text')).toHaveValue('Eu adoro comida brasileira.');
+    expect(screen.getByRole('combobox', { name: 'From' })).toHaveTextContent('Portuguese');
+    expect(screen.getByRole('combobox', { name: 'To' })).toHaveTextContent(
+      'English (United States)',
+    );
+    expect(screen.queryByText('Detected language: English')).not.toBeInTheDocument();
+    expect(translateMock).toHaveBeenCalledOnce();
+  });
+
+  it('swaps languages using the locally detected source language', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue('EN');
+
+    render(<Translator isOnline={true} />);
+
+    await user.type(screen.getByLabelText('Text'), 'I need to work');
+
+    const swapButton = screen.getByRole('button', {
+      name: 'Swap languages',
+    });
+
+    expect(swapButton).toBeEnabled();
+
+    await user.click(swapButton);
+
+    expect(screen.getByRole('combobox', { name: 'From' })).toHaveTextContent('Portuguese');
+    expect(screen.getByRole('combobox', { name: 'To' })).toHaveTextContent(
+      'English (United States)',
+    );
+
+    expect(screen.getByLabelText('Text')).toHaveValue('I need to work');
+    expect(translateMock).not.toHaveBeenCalled();
+  });
+
+  it('does not display the copy button before translating', () => {
+    render(<Translator isOnline={true} />);
+
+    expect(screen.queryByRole('button', { name: 'Copy translation' })).not.toBeInTheDocument();
+  });
+
+  it('copies a successful translation to the clipboard', async () => {
+    const user = userEvent.setup();
+
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+
+    translateMock.mockResolvedValue({
+      translatedText: 'Olá mundo',
+      detectedSourceLang: 'EN',
+    });
+
+    render(<Translator isOnline={true} />);
+
+    await user.type(screen.getByLabelText('Text'), 'Hello world');
+
+    await user.click(screen.getByRole('button', { name: /^Translate$/ }));
+
+    await user.click(await screen.findByRole('button', { name: 'Copy translation' }));
+
+    expect(writeText).toHaveBeenCalledWith('Olá mundo');
+    expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
+  });
+
+  it('resets copy feedback when a new translation is displayed', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+
+    translateMock
+      .mockResolvedValueOnce({
+        translatedText: 'Olá mundo',
+        detectedSourceLang: 'EN',
+      })
+      .mockResolvedValueOnce({
+        translatedText: 'Bom dia',
+        detectedSourceLang: 'EN',
+      });
+
+    render(<Translator isOnline={true} />);
+
+    const textarea = screen.getByLabelText('Text');
+    const translateButton = screen.getByRole('button', {
+      name: /^Translate$/,
+    });
+
+    await user.type(textarea, 'Hello world');
+    await user.click(translateButton);
+
+    await user.click(await screen.findByRole('button', { name: 'Copy translation' }));
+
+    expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
+
+    await user.clear(textarea);
+    await user.type(textarea, 'Good morning');
+    await user.click(translateButton);
+
+    expect(await screen.findByText('Bom dia')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Copy translation' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Copied!' })).not.toBeInTheDocument();
   });
 });

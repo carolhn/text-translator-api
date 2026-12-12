@@ -74,6 +74,19 @@ function renderApp() {
   );
 }
 
+async function selectAutoDetect(user: ReturnType<typeof userEvent.setup>) {
+  screen.getByRole('combobox', { name: 'From' }).focus();
+
+  await user.keyboard('{Enter}');
+
+  const option = await screen.findByRole('option', {
+    name: 'Detect automatically',
+  });
+
+  option.focus();
+
+  await user.keyboard('{Enter}');
+}
 describe('App integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -135,6 +148,7 @@ describe('App integration', () => {
 
   it('saves a successful translation in history', async () => {
     const user = userEvent.setup();
+
     translateMock.mockResolvedValue({
       translatedText: 'Olá mundo',
       detectedSourceLang: 'EN',
@@ -146,10 +160,12 @@ describe('App integration', () => {
     await user.click(screen.getByRole('button', { name: 'Translate' }));
 
     expect(await screen.findByText('Olá mundo')).toBeInTheDocument();
+
     expect(translateMock).toHaveBeenCalledWith({
       text: 'Hello world',
       targetLang: 'PT-BR',
     });
+
     expect(addHistory).toHaveBeenCalledWith({
       text: 'Hello world',
       targetLang: 'PT-BR',
@@ -237,6 +253,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Hoje está um dia muito bonito para passear.');
 
     expect(screen.getByText('Translation not required')).toBeInTheDocument();
@@ -257,6 +274,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     const text = 'Hello, how are you doing today?';
 
     await user.type(screen.getByLabelText('Text'), text);
@@ -286,6 +304,7 @@ describe('App integration', () => {
 
     renderApp();
 
+    await selectAutoDetect(user);
     await user.type(screen.getByLabelText('Text'), 'Hello');
 
     expect(screen.getByRole('button', { name: 'Translate' })).toBeEnabled();
@@ -296,5 +315,34 @@ describe('App integration', () => {
       text: 'Hello',
       targetLang: 'PT-BR',
     });
+  });
+
+  it('does not save redundant translations detected by the provider', async () => {
+    const user = userEvent.setup();
+
+    detectSourceLanguageMock.mockReturnValue(null);
+
+    translateMock.mockResolvedValue({
+      translatedText: 'amanha tem cereja no bolo',
+      detectedSourceLang: 'PT',
+    });
+
+    renderApp();
+
+    await user.type(screen.getByLabelText('Text'), 'amanha tem cereja no bolo');
+
+    await user.click(screen.getByRole('button', { name: 'Translate' }));
+
+    expect(await screen.findByText('Translation not required')).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        'The text appears to be already in the selected target language. Please select a different target language.',
+      ),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
+
+    expect(screen.queryByText('Could not translate')).not.toBeInTheDocument();
   });
 });
