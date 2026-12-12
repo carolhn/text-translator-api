@@ -41,6 +41,7 @@ npx playwright install chromium
 - Desktop and mobile layouts.
 - Keyboard navigation.
 - Offline behavior and PWA functionality.
+- Copying translated text to the clipboard.
 
 ## Test Environment
 
