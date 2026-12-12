@@ -11,9 +11,11 @@ import { translate } from '@/lib/api';
 import { MAX_TEXT_LENGTH } from '@/lib/config';
 import { describeError } from '@/lib/error-messages';
 import { detectSourceLanguage } from '@/lib/language-detection';
+import { swapLanguages } from '@/lib/language-swap';
 import { AUTO_DETECT, areLanguagesEquivalent } from '@/lib/languages';
 import type { TranslationHistoryEntry } from '@/types/translation-history';
 import type { TranslateResponse } from '@translator/shared';
+import { ArrowLeftRight } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 
 type Status =
@@ -63,6 +65,18 @@ export function Translator({ isOnline }: TranslatorProps) {
     (effectiveSourceLang !== null && areLanguagesEquivalent(effectiveSourceLang, targetLang)) ||
     (detectedSourceLang !== null && areLanguagesEquivalent(detectedSourceLang, targetLang));
 
+  const sourceLangForSwap =
+    sourceLang === AUTO_DETECT && status.kind === 'success'
+      ? status.result.detectedSourceLang
+      : effectiveSourceLang;
+
+  const swappedLanguages =
+    languages.status === 'ready'
+      ? swapLanguages(sourceLangForSwap, targetLang, languages.source, languages.target)
+      : null;
+
+  const canSwap = !isLoading && swappedLanguages !== null;
+
   const canSubmit =
     isOnline &&
     languages.status === 'ready' &&
@@ -70,6 +84,19 @@ export function Translator({ isOnline }: TranslatorProps) {
     text.trim().length > 0 &&
     !tooLong &&
     !isRedundantTranslation;
+
+  function handleSwapLanguages() {
+    if (!canSwap || !swappedLanguages) return;
+
+    setSourceLang(swappedLanguages.sourceLang);
+    setTargetLang(swappedLanguages.targetLang);
+
+    if (status.kind === 'success') {
+      setText(status.result.translatedText);
+    }
+
+    setStatus({ kind: 'idle' });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -186,7 +213,7 @@ export function Translator({ isOnline }: TranslatorProps) {
           </Alert>
         )}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
             <LanguageSelect
               id="source-lang"
               label="From"
@@ -200,6 +227,19 @@ export function Translator({ isOnline }: TranslatorProps) {
                 setStatus({ kind: 'idle' });
               }}
             />
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="mx-auto size-8 sm:mb-2"
+              disabled={!canSwap}
+              onClick={handleSwapLanguages}
+              aria-label="Swap languages"
+              title="Swap languages"
+            >
+              <ArrowLeftRight className="size-5 rotate-90 sm:rotate-0" aria-hidden="true" />
+            </Button>
 
             <LanguageSelect
               id="target-lang"
