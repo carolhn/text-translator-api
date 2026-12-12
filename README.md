@@ -28,6 +28,8 @@ The application is hosted on Render.
 - Text translation powered by DeepL.
 - Automatic source language detection.
 - Manual source and target language selection.
+- Preferred language grouping for easier selection.
+- Language swapping with automatic detection and regional variant support.
 - Prevention of redundant translations.
 - Translation history with local persistence.
 - Reuse and deletion of previous translations.
