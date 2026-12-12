@@ -32,7 +32,12 @@ test.describe('Translator', () => {
     await page.getByRole('option', { name: 'Portuguese', exact: true }).click();
 
     await page.getByRole('combobox', { name: 'To' }).click();
-    await page.getByRole('option', { name: /English/ }).click();
+    await page
+      .getByRole('option', {
+        name: 'American English',
+        exact: true,
+      })
+      .click();
 
     await page.getByRole('textbox', { name: 'Text' }).fill('Olá, mundo!');
 
@@ -84,6 +89,69 @@ test.describe('Translator', () => {
     ).toBeVisible();
 
     await expect(page.getByRole('button', { name: 'Translate', exact: true })).toBeEnabled();
+  });
+
+  test('swaps manually selected languages', async ({ page }) => {
+    await page.goto('/');
+
+    const from = page.getByRole('combobox', { name: 'From' });
+    const to = page.getByRole('combobox', { name: 'To' });
+    const swap = page.getByRole('button', { name: 'Swap languages' });
+
+    await from.click();
+    await page.getByRole('option', { name: 'English', exact: true }).click();
+
+    await expect(swap).toBeEnabled();
+
+    await swap.click();
+
+    await expect(from).toHaveText('Portuguese');
+    await expect(to).toHaveText('American English');
+  });
+
+  test('translates text in both directions using language swap', async ({ page }) => {
+    await page.goto('/');
+
+    const from = page.getByRole('combobox', { name: 'From' });
+    const to = page.getByRole('combobox', { name: 'To' });
+    const textarea = page.getByRole('textbox', { name: 'Text' });
+    const swap = page.getByRole('button', { name: 'Swap languages' });
+    const translate = page.getByRole('button', {
+      name: 'Translate',
+      exact: true,
+    });
+
+    await textarea.fill('Hello, world!');
+    await translate.click();
+
+    await expect(page.getByText('Olá, mundo!', { exact: true })).toBeVisible();
+
+    await expect(swap).toBeEnabled();
+
+    await swap.click();
+
+    await expect(from).toHaveText('Portuguese');
+    await expect(to).toHaveText('American English');
+    await expect(textarea).toHaveValue('Olá, mundo!');
+
+    await expect(page.getByText('Detected language: English', { exact: true })).not.toBeVisible();
+
+    await translate.click();
+
+    await expect(page.getByText('Hello, world!', { exact: true })).toBeVisible();
+
+    await expect(page.getByText('Detected language: Portuguese', { exact: true })).toBeVisible();
+  });
+
+  test('disables language swap when the source language is unknown', async ({ page }) => {
+    await page.goto('/');
+
+    const from = page.getByRole('combobox', { name: 'From' });
+    const swap = page.getByRole('button', { name: 'Swap languages' });
+
+    await expect(from).toBeEnabled();
+    await expect(from).toHaveText('Detect automatically');
+    await expect(swap).toBeDisabled();
   });
 
   test('copies translated text to the clipboard', async ({ page, context }) => {
