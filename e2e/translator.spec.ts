@@ -85,4 +85,24 @@ test.describe('Translator', () => {
 
     await expect(page.getByRole('button', { name: 'Translate', exact: true })).toBeEnabled();
   });
+
+  test('copies translated text to the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    await page.goto('/');
+
+    await page.getByRole('textbox', { name: 'Text' }).fill('Hello, world!');
+
+    await page.getByRole('button', { name: 'Translate', exact: true }).click();
+
+    await expect(page.getByText('Olá, mundo!', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Copy translation' }).click();
+
+    await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
+
+    const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+
+    expect(clipboardText).toBe('Olá, mundo!');
+  });
 });
