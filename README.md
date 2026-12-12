@@ -38,6 +38,7 @@ The application is hosted on Render.
 - Translation caching and concurrent request deduplication.
 - Rate limiting and daily character budget protection.
 - Structured error handling and operational logging.
+- Copy translated text to the clipboard with visual feedback.
 
 New translations require an internet connection.
 

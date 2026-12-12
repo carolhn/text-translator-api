@@ -1,3 +1,4 @@
+import { CopyTranslationButton } from '@/components/copy-translation-button';
 import { LanguageSelect } from '@/components/language-select';
 import { TranslationHistory } from '@/components/translation-history';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -319,9 +320,16 @@ export function Translator({ isOnline }: TranslatorProps) {
 
           {status.kind === 'success' && (
             <div className="space-y-2 rounded-md border p-4">
-              <p className="text-xs text-muted-foreground">
-                Detected language: {detectedLabel(status.result.detectedSourceLang)}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs text-muted-foreground">
+                  Detected language: {detectedLabel(status.result.detectedSourceLang)}
+                </p>
+
+                <CopyTranslationButton
+                  key={status.result.translatedText}
+                  text={status.result.translatedText}
+                />
+              </div>
 
               <p className="whitespace-pre-wrap">{status.result.translatedText}</p>
             </div>
